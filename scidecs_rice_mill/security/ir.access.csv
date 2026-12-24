@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_rice_mill_usage_settings,rice.mill.usage.settings,rice.mill.usage.settings,base.group_system,crud,
