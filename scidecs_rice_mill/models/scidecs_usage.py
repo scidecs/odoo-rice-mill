@@ -156,7 +156,13 @@ class ScidecsUsage(models.AbstractModel):
     @api.model
     def _stats(self):
         """Record counts for this app. Never names, amounts or other business data."""
-        return {}
+        return {
+            "gate_slips": self._count("rice.mill.gate"),
+            "purchase_slips": self._count("rice.mill.purchase"),
+            "batches": self._count("rice.mill.batch"),
+            "job_orders": self._count("rice.mill.contract", [("type", "=", "job")]),
+            "cmr_orders": self._count("rice.mill.contract", [("type", "=", "cmr")]),
+        }
 
     # ------------------------------------------------------------------ payload
     @api.model

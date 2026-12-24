@@ -1,5 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_scidecs_rice_mill_root" name="Rice Mill" sequence="90"
+    <menuitem id="menu_scidecs_rice_mill_root" name="Rice Mill" sequence="90" groups="group_gate_operator,base.group_system"
               web_icon="scidecs_rice_mill,static/description/icon.png"/>
+    <menuitem id="menu_overview" name="Overview" parent="menu_scidecs_rice_mill_root" action="action_overview" sequence="1" groups="group_mill_user"/>
+
+    <menuitem id="menu_gate" name="Gate" parent="menu_scidecs_rice_mill_root" sequence="10"/>
+    <menuitem id="menu_gate_slip" name="Gate &amp; Weighbridge" parent="menu_gate" action="action_gate" sequence="10"/>
+    <menuitem id="menu_bag_move" name="Gunny Bags" parent="menu_gate" action="action_bag_move" sequence="20"/>
+
+    <menuitem id="menu_purchase" name="Purchase" parent="menu_scidecs_rice_mill_root" sequence="20" groups="group_mill_user"/>
+    <menuitem id="menu_purchase_slip" name="Purchase Slips" parent="menu_purchase" action="action_purchase_slip" sequence="10"/>
+    <menuitem id="menu_advance" name="Advances" parent="menu_purchase" action="action_advance" sequence="20" groups="account.group_account_invoice"/>
+    <menuitem id="menu_farmer" name="Farmers" parent="menu_purchase" action="action_farmer" sequence="30"/>
+    <menuitem id="menu_agent" name="Commission Agents" parent="menu_purchase" action="action_agent" sequence="40"/>
+
+    <menuitem id="menu_milling" name="Milling" parent="menu_scidecs_rice_mill_root" sequence="30" groups="group_mill_user"/>
+    <menuitem id="menu_batch" name="Milling Batches" parent="menu_milling" action="action_batch" sequence="10"/>
+    <menuitem id="menu_contract_job" name="Job Milling Orders" parent="menu_milling" action="action_contract_job" sequence="20" groups="group_job"/>
+    <menuitem id="menu_contract_cmr" name="CMR Register" parent="menu_milling" action="action_contract_cmr" sequence="30" groups="group_cmr"/>
+
+    <menuitem id="menu_sale" name="Sales" parent="menu_scidecs_rice_mill_root" sequence="40" groups="group_mill_user"/>
+    <menuitem id="menu_sale_order" name="Sales Orders" parent="menu_sale" action="sale.action_quotations_with_onboarding" sequence="10"/>
+    <menuitem id="menu_dispatch" name="Dispatch" parent="menu_sale" action="action_dispatch" sequence="20"/>
+
+    <menuitem id="menu_report" name="Reports" parent="menu_scidecs_rice_mill_root" sequence="50"/>
+    <menuitem id="menu_daily_register" name="Daily Mill Register" parent="menu_report" action="action_daily_register" sequence="10" groups="group_mill_user"/>
+    <menuitem id="menu_stock_report" name="Stock by Lot and Godown" parent="menu_report" action="action_stock_report" sequence="20"/>
+    <menuitem id="menu_yield_report" name="Yield by Batch and Variety" parent="menu_report" action="action_yield_report" sequence="30" groups="group_mill_user"/>
+    <menuitem id="menu_output_report" name="Outputs and By-product Value" parent="menu_report" action="action_output_report" sequence="40" groups="group_mill_user"/>
+    <menuitem id="menu_purchase_register" name="Purchase Register" parent="menu_report" action="action_purchase_register" sequence="50" groups="group_mill_user"/>
+    <menuitem id="menu_farmer_balance" name="Farmer &amp; Agent Balance" parent="menu_report" action="action_farmer_balance" sequence="60" groups="group_mill_user"/>
+
+    <menuitem id="menu_config" name="Configuration" parent="menu_scidecs_rice_mill_root" sequence="90" groups="group_mill_manager"/>
+    <menuitem id="menu_setup_wizard" name="Quick Set-up" parent="menu_config" action="action_setup_wizard" sequence="1"/>
+    <menuitem id="menu_season" name="Seasons &amp; Rates" parent="menu_config" action="action_season" sequence="10"/>
+    <menuitem id="menu_quality_parameter" name="Quality Rules" parent="menu_config" action="action_quality_parameter" sequence="20"/>
+    <menuitem id="menu_recipe" name="Milling Recipes" parent="menu_config" action="action_recipe" sequence="30"/>
+    <menuitem id="menu_mill_product" name="Mill Products" parent="menu_config" action="action_mill_product" sequence="40"/>
+    <menuitem id="menu_variety" name="Varieties" parent="menu_config" action="action_variety" sequence="50"/>
+    <menuitem id="menu_bag_type" name="Bag Types" parent="menu_config" action="action_bag_type" sequence="60"/>
+    <menuitem id="menu_settings" name="Settings" parent="menu_config" action="action_settings" sequence="99" groups="base.group_system"/>
 </odoo>

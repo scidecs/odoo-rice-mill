@@ -1,2 +1,51 @@
 id,name,model_id,group_id/id,operation,domain
-access_rice_mill_usage_settings,rice.mill.usage.settings,rice.mill.usage.settings,base.group_system,crud,
+access_rice_mill_usage_settings,rice.mill.usage.settings system,rice.mill.usage.settings,base.group_system,crud,
+access_rice_mill_variety_gate,rice.mill.variety gate,rice.mill.variety,scidecs_rice_mill.group_gate_operator,r,
+access_rice_mill_variety_user,rice.mill.variety user,rice.mill.variety,scidecs_rice_mill.group_mill_user,cru,
+access_rice_mill_variety_manager,rice.mill.variety manager,rice.mill.variety,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_season_gate,rice.mill.season gate,rice.mill.season,scidecs_rice_mill.group_gate_operator,r,
+access_rice_mill_season_manager,rice.mill.season manager,rice.mill.season,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_quality_parameter_gate,rice.mill.quality.parameter gate,rice.mill.quality.parameter,scidecs_rice_mill.group_gate_operator,r,
+access_rice_mill_quality_parameter_manager,rice.mill.quality.parameter manager,rice.mill.quality.parameter,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_bag_type_gate,rice.mill.bag.type gate,rice.mill.bag.type,scidecs_rice_mill.group_gate_operator,r,
+access_rice_mill_bag_type_manager,rice.mill.bag.type manager,rice.mill.bag.type,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_season_rate_user,rice.mill.season.rate user,rice.mill.season.rate,scidecs_rice_mill.group_mill_user,r,
+access_rice_mill_season_rate_manager,rice.mill.season.rate manager,rice.mill.season.rate,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_recipe_user,rice.mill.recipe user,rice.mill.recipe,scidecs_rice_mill.group_mill_user,r,
+access_rice_mill_recipe_manager,rice.mill.recipe manager,rice.mill.recipe,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_recipe_line_user,rice.mill.recipe.line user,rice.mill.recipe.line,scidecs_rice_mill.group_mill_user,r,
+access_rice_mill_recipe_line_manager,rice.mill.recipe.line manager,rice.mill.recipe.line,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_quality_line_gate,rice.mill.quality.line gate,rice.mill.quality.line,scidecs_rice_mill.group_gate_operator,crud,
+access_rice_mill_bag_move_gate,rice.mill.bag.move gate,rice.mill.bag.move,scidecs_rice_mill.group_gate_operator,cr,
+access_rice_mill_bag_move_user,rice.mill.bag.move user,rice.mill.bag.move,scidecs_rice_mill.group_mill_user,crud,
+access_rice_mill_contract_gate,rice.mill.contract gate,rice.mill.contract,scidecs_rice_mill.group_gate_operator,r,
+access_rice_mill_contract_user,rice.mill.contract user,rice.mill.contract,scidecs_rice_mill.group_mill_user,cru,
+access_rice_mill_contract_manager,rice.mill.contract manager,rice.mill.contract,scidecs_rice_mill.group_mill_manager,crud,
+access_rice_mill_gate_gate,rice.mill.gate gate,rice.mill.gate,scidecs_rice_mill.group_gate_operator,cru,
+access_rice_mill_gate_user,rice.mill.gate user,rice.mill.gate,scidecs_rice_mill.group_mill_user,crud,
+access_rice_mill_purchase_user,rice.mill.purchase user,rice.mill.purchase,scidecs_rice_mill.group_mill_user,crud,
+access_rice_mill_purchase_line_user,rice.mill.purchase.line user,rice.mill.purchase.line,scidecs_rice_mill.group_mill_user,crud,
+access_rice_mill_batch_user,rice.mill.batch user,rice.mill.batch,scidecs_rice_mill.group_mill_user,crud,
+access_rice_mill_batch_input_user,rice.mill.batch.input user,rice.mill.batch.input,scidecs_rice_mill.group_mill_user,crud,
+access_rice_mill_batch_output_user,rice.mill.batch.output user,rice.mill.batch.output,scidecs_rice_mill.group_mill_user,crud,
+access_rice_mill_stock_report_gate,rice.mill.stock.report gate,rice.mill.stock.report,scidecs_rice_mill.group_gate_operator,r,
+access_rice_mill_farmer_balance_user,rice.mill.farmer.balance user,rice.mill.farmer.balance,scidecs_rice_mill.group_mill_user,r,
+access_rice_mill_daily_register_user,rice.mill.daily.register user,rice.mill.daily.register,scidecs_rice_mill.group_mill_user,cru,
+access_rice_mill_overview_user,rice.mill.overview user,rice.mill.overview,scidecs_rice_mill.group_mill_user,cru,
+access_rice_mill_setup_wizard_manager,rice.mill.setup.wizard manager,rice.mill.setup.wizard,scidecs_rice_mill.group_mill_manager,cru,
+rule_rice_mill_season_company,rice.mill.season multi-company,rice.mill.season,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_season_rate_company,rice.mill.season.rate multi-company,rice.mill.season.rate,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_quality_line_company,rice.mill.quality.line multi-company,rice.mill.quality.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_bag_move_company,rice.mill.bag.move multi-company,rice.mill.bag.move,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_contract_company,rice.mill.contract multi-company,rice.mill.contract,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_gate_company,rice.mill.gate multi-company,rice.mill.gate,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_purchase_company,rice.mill.purchase multi-company,rice.mill.purchase,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_purchase_line_company,rice.mill.purchase.line multi-company,rice.mill.purchase.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_recipe_company,rice.mill.recipe multi-company,rice.mill.recipe,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_recipe_line_company,rice.mill.recipe.line multi-company,rice.mill.recipe.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_batch_company,rice.mill.batch multi-company,rice.mill.batch,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_batch_input_company,rice.mill.batch.input multi-company,rice.mill.batch.input,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_batch_output_company,rice.mill.batch.output multi-company,rice.mill.batch.output,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_stock_report_company,rice.mill.stock.report multi-company,rice.mill.stock.report,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_farmer_balance_company,rice.mill.farmer.balance multi-company,rice.mill.farmer.balance,,crud,"[('company_id', 'in', company_ids)]"
+rule_rice_mill_quality_parameter_company,rice.mill.quality.parameter multi-company,rice.mill.quality.parameter,,crud,"[('company_id', 'in', company_ids + [False])]"

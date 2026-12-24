@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <function model="rice.mill.setup" name="_install"/>
+
+    <data noupdate="1">
+        <record id="seq_gate" model="ir.sequence">
+            <field name="name">Rice Mill: gate slip</field>
+            <field name="code">rice.mill.gate</field>
+            <field name="prefix">GS/%(range_year)s/</field>
+            <field name="padding">5</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_purchase" model="ir.sequence">
+            <field name="name">Rice Mill: purchase slip</field>
+            <field name="code">rice.mill.purchase</field>
+            <field name="prefix">PS/%(range_year)s/</field>
+            <field name="padding">5</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_batch" model="ir.sequence">
+            <field name="name">Rice Mill: milling batch</field>
+            <field name="code">rice.mill.batch</field>
+            <field name="prefix">MB/%(range_year)s/</field>
+            <field name="padding">5</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_job" model="ir.sequence">
+            <field name="name">Rice Mill: job milling order</field>
+            <field name="code">rice.mill.contract.job</field>
+            <field name="prefix">JOB/%(range_year)s/</field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_cmr" model="ir.sequence">
+            <field name="name">Rice Mill: CMR order</field>
+            <field name="code">rice.mill.contract.cmr</field>
+            <field name="prefix">CMR/%(range_year)s/</field>
+            <field name="padding">4</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="product_market_fee" model="product.template">
+            <field name="name">Market Fee</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_commission" model="product.template">
+            <field name="name">Agent Commission</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_deduction" model="product.template">
+            <field name="name">Purchase Deductions</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_milling_charge" model="product.template">
+            <field name="name">Milling Charge</field>
+            <field name="type">service</field>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom_quintal"/>
+        </record>
+
+        <!-- Names only: limits and deductions are the mill's own and start as "record only". -->
+        <record id="quality_moisture" model="rice.mill.quality.parameter">
+            <field name="name">Moisture</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="quality_foreign" model="rice.mill.quality.parameter">
+            <field name="name">Foreign matter</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="quality_damaged" model="rice.mill.quality.parameter">
+            <field name="name">Damaged and discoloured</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="quality_immature" model="rice.mill.quality.parameter">
+            <field name="name">Immature and shrivelled</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="quality_mixture" model="rice.mill.quality.parameter">
+            <field name="name">Mixture of lower class</field>
+            <field name="sequence">50</field>
+        </record>
+    </data>
+</odoo>
