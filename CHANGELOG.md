@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 (December 2026)
+
+- Lists show full slip, batch and order numbers, full headings and full money totals
+- Weights are easier to read: no needless zeros at the gate, two decimals in quintal lists, matching totals
+- Shorter labels on the overview, batches, recipes, seasons, quality rules and CMR orders, with units beside the figures
+- Advances have their own list with plain amounts and status
+- Out-turn is no longer shown for job milling, free stock is hidden on finished batches, and a comma separates farmer and village on the printed slip
+- New store page with all features and limits
+
+No change to stored values, calculations, postings or access rights.
+
 ## 1.0.0 (December 2026)
 
 First release for Odoo 17, 18, 19 and 20.
