@@ -62,7 +62,7 @@
                 <div class="page">
                     <h2>Purchase Slip <span t-field="o.name"/></h2>
                     <table class="table table-sm table-borderless">
-                        <tr><td><b>Farmer / seller</b></td><td><span t-field="o.partner_id.name"/> <span t-field="o.partner_id.rice_mill_village"/></td><td><b>Date</b></td><td><span t-field="o.date"/></td></tr>
+                        <tr><td><b>Farmer / seller</b></td><td><span t-field="o.partner_id.name"/><t t-if="o.partner_id.rice_mill_village">, <span t-field="o.partner_id.rice_mill_village"/></t></td><td><b>Date</b></td><td><span t-field="o.date"/></td></tr>
                         <tr t-if="o.agent_id"><td><b>Agent</b></td><td><span t-field="o.agent_id.name"/></td><td><b>Paid to</b></td><td><span t-field="o.bill_partner_id.name"/></td></tr>
                     </table>
                     <table class="table table-sm">
