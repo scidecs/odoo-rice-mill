@@ -314,6 +314,9 @@ class RiceMillBatch(models.Model):
             self._set_move_lines(finished, [
                 (finished.location_id, lots[output], owner, qty) for owner, qty in split if qty > 0],
                 output.location_id)
+            if output == main:
+                # Odoo counts a picked main move as already produced and would post nothing; it picks it itself.
+                finished.picked = False
         order.with_context(skip_consumption=True, skip_backorder=True, skip_redirection=True).button_mark_done()
         if order.state != "done":
             raise UserError(self.env._("Odoo could not complete the manufacturing order %s.", order.name))

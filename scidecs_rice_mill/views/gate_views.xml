@@ -26,6 +26,10 @@
                     A result is beyond the rejection limit. Only a mill manager can accept this load.
                 </div>
                 <sheet>
+                    <field name="beyond_reject" invisible="1"/>
+                    <field name="transfer_id" invisible="1"/>
+                    <field name="slip_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_slip" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not slip_id"
                                 groups="scidecs_rice_mill.group_mill_user">
@@ -119,6 +123,7 @@
         <field name="model">rice.mill.gate</field>
         <field name="arch" type="xml">
             <list decoration-muted="state in ('rejected', 'cancel')">
+                    <field name="company_id" column_invisible="1"/>
                 <header>
                     <button name="action_create_slip" type="object" string="Create Purchase Slip" groups="scidecs_rice_mill.group_mill_user"/>
                 </header>

@@ -81,6 +81,7 @@
         <field name="model">rice.mill.contract</field>
         <field name="arch" type="xml">
             <list decoration-danger="is_late" decoration-muted="state != 'open'">
+                    <field name="company_id" column_invisible="1"/>
                 <field name="name" class="fw-bold"/>
                 <field name="partner_id"/>
                 <field name="reference" optional="show"/>
