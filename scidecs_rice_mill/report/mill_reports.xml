@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_gate_slip" model="ir.actions.report">
+        <field name="name">Weighbridge Slip</field>
+        <field name="model">rice.mill.gate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_rice_mill.gate_slip</field>
+        <field name="print_report_name">'Weighbridge slip %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_rice_mill_gate"/>
+    </record>
+    <template id="gate_slip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+                <div class="page">
+                    <h2>Weighbridge Slip <span t-field="o.name"/></h2>
+                    <table class="table table-sm table-borderless">
+                        <tr><td><b>Party</b></td><td><span t-field="o.partner_id.name"/></td><td><b>Arrived</b></td><td><span t-field="o.date"/></td></tr>
+                        <tr><td><b>Product</b></td><td><span t-field="o.product_id.name"/> <span t-field="o.variety_id.name"/></td><td><b>Vehicle</b></td><td><span t-field="o.vehicle_no"/></td></tr>
+                        <tr><td><b>Purpose</b></td><td><span t-field="o.purpose"/></td><td><b>Driver</b></td><td><span t-field="o.driver_name"/></td></tr>
+                        <tr><td><b>Status</b></td><td><span t-field="o.state"/></td><td><b>Challan No.</b></td><td><span t-field="o.reference"/></td></tr>
+                    </table>
+                    <table class="table table-sm">
+                        <thead><tr><th>Weight</th><th class="text-end"><span t-field="o.weight_uom_id.name"/></th></tr></thead>
+                        <tbody>
+                            <tr><td>Gross (loaded)</td><td class="text-end"><span t-field="o.gross_weight"/></td></tr>
+                            <tr><td>Tare (empty)</td><td class="text-end"><span t-field="o.tare_weight"/></td></tr>
+                            <tr t-if="o.bag_count"><td>Bags: <span t-field="o.bag_count"/> <span t-field="o.bag_type_id.name"/></td><td class="text-end"><span t-field="o.bag_weight"/></td></tr>
+                            <tr><td><b>Net</b></td><td class="text-end"><b><span t-field="o.net_weight"/></b></td></tr>
+                        </tbody>
+                    </table>
+                    <t t-set="tested" t-value="o.quality_line_ids.filtered('value')"/>
+                    <table class="table table-sm" t-if="tested">
+                        <thead><tr><th>Quality</th><th class="text-end">Result</th><th class="text-end">Allowed</th><th class="text-end">Deduction</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="tested" t-as="q">
+                                <td><span t-field="q.parameter_id.name"/></td>
+                                <td class="text-end"><span t-field="q.value"/> <span t-field="q.unit"/></td>
+                                <td class="text-end"><span t-if="q.method != 'none'" t-field="q.limit"/></td>
+                                <td class="text-end"><t t-if="q.deduction"><span t-field="q.deduction"/> <span t-field="q.method"/></t></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p t-if="tested">Weight after quality deduction: <b><span t-field="o.payable_kg"/> kg</b></p>
+                    <p class="text-muted">Weights are entered by hand from the weighbridge.</p>
+                    <div class="row mt-5"><div class="col-6">Weighed by</div><div class="col-6 text-end">Driver / party</div></div>
+                </div>
+            </t></t>
+        </t>
+    </template>
+
+    <record id="action_report_purchase_slip" model="ir.actions.report">
+        <field name="name">Purchase Slip</field>
+        <field name="model">rice.mill.purchase</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_rice_mill.purchase_slip</field>
+        <field name="print_report_name">'Purchase slip %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_rice_mill_purchase"/>
+    </record>
+    <template id="purchase_slip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+                <div class="page">
+                    <h2>Purchase Slip <span t-field="o.name"/></h2>
+                    <table class="table table-sm table-borderless">
+                        <tr><td><b>Farmer / seller</b></td><td><span t-field="o.partner_id.name"/> <span t-field="o.partner_id.rice_mill_village"/></td><td><b>Date</b></td><td><span t-field="o.date"/></td></tr>
+                        <tr t-if="o.agent_id"><td><b>Agent</b></td><td><span t-field="o.agent_id.name"/></td><td><b>Paid to</b></td><td><span t-field="o.bill_partner_id.name"/></td></tr>
+                    </table>
+                    <table class="table table-sm">
+                        <thead><tr><th>Load</th><th>Grain</th><th class="text-end">Net kg</th><th class="text-end">Cut kg</th>
+                            <th class="text-end">Payable (<span t-field="o.rate_uom_id.name"/>)</th><th class="text-end">Rate</th><th class="text-end">Rate cut</th><th class="text-end">Value</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="o.line_ids" t-as="l">
+                                <td><span t-field="l.gate_id.name"/></td>
+                                <td><span t-field="l.product_id.name"/> <span t-field="l.variety_id.name"/></td>
+                                <td class="text-end"><span t-field="l.net_kg"/></td>
+                                <td class="text-end"><span t-field="l.deduction_kg"/></td>
+                                <td class="text-end"><span t-field="l.payable_qty"/></td>
+                                <td class="text-end"><span t-field="l.rate"/></td>
+                                <td class="text-end"><span t-field="l.rate_cut"/></td>
+                                <td class="text-end"><span t-field="l.amount"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="row"><div class="col-6 offset-6"><table class="table table-sm">
+                        <tr><td>Value of grain</td><td class="text-end"><span t-field="o.grain_value"/></td></tr>
+                        <tr t-if="o.other_deduction"><td>Less: <span t-if="o.other_note" t-field="o.other_note"/><t t-else="">labour and other</t></td><td class="text-end"><span t-field="o.other_deduction"/></td></tr>
+                        <tr t-if="o.market_fee and o.market_fee_borne == 'farmer'"><td>Less: market fee</td><td class="text-end"><span t-field="o.market_fee"/></td></tr>
+                        <tr t-if="o.commission and o.commission_borne == 'farmer'"><td>Less: commission</td><td class="text-end"><span t-field="o.commission"/></td></tr>
+                        <tr><td><b>Payable</b></td><td class="text-end"><b><span t-field="o.amount_payable"/></b></td></tr>
+                        <tr><td>Left to pay after advances</td><td class="text-end"><span t-field="o.amount_to_pay"/></td></tr>
+                    </table></div></div>
+                    <p class="text-muted" t-if="o.state != 'billed'">Not settled yet. Any purchase tax is added on the bill.</p>
+                    <div class="row mt-5"><div class="col-6">For the mill</div><div class="col-6 text-end">Seller's signature</div></div>
+                </div>
+            </t></t>
+        </t>
+    </template>
+
+    <record id="action_report_contract" model="ir.actions.report">
+        <field name="name">Job / CMR Statement</field>
+        <field name="model">rice.mill.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_rice_mill.contract_statement</field>
+        <field name="print_report_name">'Statement %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_rice_mill_contract"/>
+    </record>
+    <template id="contract_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+                <div class="page">
+                    <h2><span t-field="o.type"/>: <span t-field="o.name"/></h2>
+                    <table class="table table-sm table-borderless">
+                        <tr><td><b>Customer / agency</b></td><td><span t-field="o.partner_id.name"/></td><td><b>Their order</b></td><td><span t-field="o.reference"/></td></tr>
+                        <tr><td><b>Grain</b></td><td><span t-field="o.product_id.name"/> <span t-field="o.variety_id.name"/></td><td><b>Deliver by</b></td><td><span t-field="o.date_due"/></td></tr>
+                        <tr t-if="o.type == 'cmr'"><td><b>Out-turn</b></td><td><span t-field="o.outturn_percent"/>% (<span t-field="o.process"/>)</td><td/><td/></tr>
+                    </table>
+                    <t t-set="moves" t-value="o.gate_ids.filtered(lambda g: g.state == 'done').sorted('date_done')"/>
+                    <table class="table table-sm">
+                        <thead><tr><th>Date</th><th>Gate slip</th><th>Vehicle</th><th>Product</th><th class="text-end">Bags</th><th class="text-end">Grain in (kg)</th><th class="text-end">Delivered (kg)</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="moves" t-as="g">
+                                <td><span t-field="g.date_done" t-options="{'widget': 'date'}"/></td><td><span t-field="g.name"/></td><td><span t-field="g.vehicle_no"/></td>
+                                <td><span t-field="g.product_id.name"/></td><td class="text-end"><span t-field="g.bag_count"/></td>
+                                <td class="text-end"><span t-if="g.direction == 'in'" t-field="g.net_kg"/></td>
+                                <td class="text-end"><span t-if="g.direction == 'out'" t-field="g.net_kg"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm">
+                        <thead><tr><th/><th class="text-end">Quintal</th></tr></thead>
+                        <tbody>
+                            <tr><td>Grain received</td><td class="text-end"><span t-field="o.received_qtl"/></td></tr>
+                            <tr><td>Grain milled</td><td class="text-end"><span t-field="o.milled_qtl"/></td></tr>
+                            <tr><td>Due</td><td class="text-end"><span t-field="o.due_qtl"/></td></tr>
+                            <tr><td>Delivered</td><td class="text-end"><span t-field="o.delivered_qtl"/></td></tr>
+                            <tr><td><b>Still to deliver</b></td><td class="text-end"><b><span t-field="o.balance_qtl"/></b></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t></t>
+        </t>
+    </template>
+
+    <record id="report_daily_register" model="ir.actions.report">
+        <field name="name">Daily Mill Register</field>
+        <field name="model">rice.mill.daily.register</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_rice_mill.daily_register</field>
+    </record>
+    <record id="report_daily_register_html" model="ir.actions.report">
+        <field name="name">Daily Mill Register</field>
+        <field name="model">rice.mill.daily.register</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">scidecs_rice_mill.daily_register</field>
+    </record>
+    <template id="daily_register">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o"><t t-set="company" t-value="o.company_id"/><t t-call="web.external_layout">
+                <t t-set="d" t-value="o._get_data()"/>
+                <div class="page">
+                    <h2>Daily Mill Register</h2>
+                    <p><span t-field="o.date_from"/><t t-if="o.date_to != o.date_from"> to <span t-field="o.date_to"/></t></p>
+                    <t t-foreach="[('Came in', d['incoming']), ('Went out', d['outgoing'])]" t-as="part">
+                        <h4 t-out="part[0]"/>
+                        <p t-if="not part[1]" class="text-muted">Nothing.</p>
+                        <table class="table table-sm" t-else="">
+                            <thead><tr><th>Slip</th><th>Vehicle</th><th>Party</th><th>Product</th><th>Purpose</th><th class="text-end">Bags</th><th class="text-end">Net kg</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="part[1]" t-as="g">
+                                    <td><span t-field="g.name"/></td><td><span t-field="g.vehicle_no"/></td><td><span t-field="g.partner_id.name"/></td>
+                                    <td><span t-field="g.product_id.name"/> <span t-field="g.variety_id.name"/></td><td><span t-field="g.purpose"/></td>
+                                    <td class="text-end"><span t-field="g.bag_count"/></td><td class="text-end"><span t-field="g.net_kg"/></td>
+                                </tr>
+                                <tr><td colspan="5"><b>Total</b></td><td class="text-end"><b t-out="sum(part[1].mapped('bag_count'))"/></td>
+                                    <td class="text-end"><b t-out="sum(part[1].mapped('net_kg'))" t-options="{'widget': 'float', 'precision': 2}"/></td></tr>
+                            </tbody>
+                        </table>
+                    </t>
+                    <h4>Purchased</h4>
+                    <p t-if="not d['slips']" class="text-muted">Nothing.</p>
+                    <table class="table table-sm" t-else="">
+                        <thead><tr><th>Slip</th><th>Farmer</th><th class="text-end">Net kg</th><th class="text-end">Payable kg</th><th class="text-end">Payable</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="d['slips']" t-as="s">
+                                <td><span t-field="s.name"/></td><td><span t-field="s.partner_id.name"/></td><td class="text-end"><span t-field="s.net_kg"/></td>
+                                <td class="text-end"><span t-field="s.payable_kg"/></td><td class="text-end"><span t-field="s.amount_payable"/></td>
+                            </tr>
+                            <tr><td colspan="4"><b>Total</b></td><td class="text-end"><b t-out="sum(d['slips'].mapped('amount_payable'))" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/></td></tr>
+                        </tbody>
+                    </table>
+                    <h4>Milled</h4>
+                    <p t-if="not d['batches']" class="text-muted">Nothing.</p>
+                    <t t-else="">
+                        <table class="table table-sm">
+                            <thead><tr><th>Batch</th><th>Variety</th><th>Owner</th><th class="text-end">Grain qtl</th><th class="text-end">Main qtl</th><th class="text-end">By-products qtl</th><th class="text-end">Loss qtl</th><th class="text-end">Yield %</th></tr></thead>
+                            <tbody><tr t-foreach="d['batches']" t-as="b">
+                                <td><span t-field="b.name"/></td><td><span t-field="b.variety_id.name"/></td><td><span t-if="b.owner_id" t-field="b.owner_id.name"/><t t-else="">Own</t></td>
+                                <td class="text-end"><span t-field="b.input_qtl"/></td><td class="text-end"><span t-field="b.main_qtl"/></td><td class="text-end"><span t-field="b.byproduct_qtl"/></td>
+                                <td class="text-end"><span t-field="b.loss_qtl"/></td><td class="text-end"><span t-field="b.main_yield"/></td>
+                            </tr></tbody>
+                        </table>
+                        <table class="table table-sm">
+                            <thead><tr><th>Output</th><th class="text-end">Quintal</th><th class="text-end">% of grain</th><th class="text-end">Estimated value</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="d['outputs']" t-as="p">
+                                    <td><span t-out="p[0].name"/></td>
+                                    <td class="text-end"><span t-out="p[1]" t-options="{'widget': 'float', 'precision': 3}"/></td>
+                                    <td class="text-end"><span t-out="p[2]" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td class="text-end"><span t-out="p[3]" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/></td>
+                                </tr>
+                                <tr><td>Recorded loss</td><td class="text-end"><span t-out="d['loss_qtl']" t-options="{'widget': 'float', 'precision': 3}"/></td><td/><td/></tr>
+                            </tbody>
+                        </table>
+                    </t>
+                    <t t-if="d['bags']">
+                        <h4>Gunny bags</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Bag</th><th class="text-end">Opening</th><th class="text-end">In</th><th class="text-end">Out</th><th class="text-end">Closing</th></tr></thead>
+                            <tbody><tr t-foreach="d['bags']" t-as="bag"><td t-out="bag['name']"/><td class="text-end" t-out="bag['opening']"/><td class="text-end" t-out="bag['in']"/><td class="text-end" t-out="bag['out']"/><td class="text-end" t-out="bag['closing']"/></tr></tbody>
+                        </table>
+                    </t>
+                </div>
+            </t></t>
+        </t>
+    </template>
+</odoo>
