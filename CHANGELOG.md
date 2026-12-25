@@ -7,6 +7,7 @@
 - Shorter labels on the overview, batches, recipes, seasons, quality rules and CMR orders, with units beside the figures
 - Advances have their own list with plain amounts and status
 - Out-turn is no longer shown for job milling, free stock is hidden on finished batches, and a comma separates farmer and village on the printed slip
+- After an install or upgrade from Apps, an administrator can leave an email or phone number for update alerts and set-up help. It is asked once and can be skipped
 - New store page with all features and limits
 
 No change to stored values, calculations, postings or access rights.
