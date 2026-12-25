@@ -55,4 +55,6 @@ Version differences are in `models/compat.py`. Keep `security/ir.access.csv` (Od
 The app checks once a day for updates and critical fixes and shows them in *Rice Mill > Updates & Alerts*. The daily report
 contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,
 record counts for this app and an alert contact if you entered one. Never farmers, weights, rates, stock, yields or amounts.
-Turn it off on the same screen. Each administrator gets one to-do per new version, removed after the upgrade.
+Turn it off on the same screen.
+After an install or upgrade from Apps, an administrator is asked once for an email or phone number for update alerts and set-up help. *Skip* sends nothing and is not asked again.
+Each administrator gets one to-do per new version, removed after the upgrade.
