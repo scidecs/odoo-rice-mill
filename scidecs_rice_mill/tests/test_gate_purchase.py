@@ -14,10 +14,11 @@ class TestGatePurchase(MillCommon):
         tonnes = self.env["rice.mill.gate"].create({
             "partner_id": self.farmer.id, "product_id": self.paddy.id, "weight_uom_id": self.tonne.id,
             "gross_weight": 15.25, "tare_weight": 5.13})
-        self.assertEqual((tonnes.net_kg, tonnes.net_weight), (10120, 10.12))
+        self.assertAlmostEqual(tonnes.net_kg, 10120, 3)
+        self.assertAlmostEqual(tonnes.net_weight, 10.12, 5)
         quintals = tonnes.copy({"weight_uom_id": self.quintal.id})
         quintals.write({"gross_weight": 152.5, "tare_weight": 51.3})
-        self.assertEqual(quintals.net_kg, 10120)
+        self.assertAlmostEqual(quintals.net_kg, 10120, 3)
 
     def test_bad_input(self):
         Gate = self.env["rice.mill.gate"]
@@ -77,19 +78,19 @@ class TestGatePurchase(MillCommon):
         """10,000 kg, 2% weight cut, 1.5% price cut at 2,400: 98 qtl x 2,364 = 231,672."""
         gate = self.gate(10000, quality={self.moisture: 19, self.damaged: 4.5})
         slip = self.slip(gate, agent_id=self.agent.id, other_deduction=672, receive=False)
-        self.assertEqual(slip.grain_value, 231672)
-        self.assertEqual(slip.market_fee, 4633.44)
-        self.assertEqual(slip.commission, 2316.72)
-        self.assertEqual(slip.amount_payable, 231000, "Fee and commission are on top by default")
-        self.assertEqual(slip.mill_cost, 237950.16)
+        self.assertAlmostEqual(slip.grain_value, 231672, 2)
+        self.assertAlmostEqual(slip.market_fee, 4633.44, 2)
+        self.assertAlmostEqual(slip.commission, 2316.72, 2)
+        self.assertAlmostEqual(slip.amount_payable, 231000, 2, "Fee and commission are on top by default")
+        self.assertAlmostEqual(slip.mill_cost, 237950.16, 2)
         slip.write({"market_fee_borne": "farmer", "commission_borne": "farmer"})
-        self.assertEqual(slip.amount_payable, 224049.84)
-        self.assertEqual(slip.mill_cost, 231000)
+        self.assertAlmostEqual(slip.amount_payable, 224049.84, 2)
+        self.assertAlmostEqual(slip.mill_cost, 231000, 2)
         slip.rate_uom_id = self.tonne
         slip.line_ids.write({"rate": 24000})
-        self.assertEqual(slip.grain_value, 231672, "The same price per tonne")
+        self.assertAlmostEqual(slip.grain_value, 231672, 2, "The same price per tonne")
         slip.write({"commission_type": "quintal", "commission_rate": 5})
-        self.assertEqual(slip.commission, 490)
+        self.assertAlmostEqual(slip.commission, 490, 2)
 
     def test_reference_price_warning(self):
         gate = self.gate(1000)

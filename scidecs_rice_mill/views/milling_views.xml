@@ -73,7 +73,7 @@
                             <field name="quantity" sum="Output"/>
                             <field name="yield_percent" sum="Yield"/>
                             <field name="target_percent"/>
-                            <field name="value_rate"/>
+                            <field name="value_rate" string="Value / qtl"/>
                             <field name="value" sum="Value"/>
                             <field name="customer_kg" column_invisible="not parent.contract_id"/>
                         </list>
@@ -116,11 +116,11 @@
                 <field name="variety_id"/>
                 <field name="owner_id" optional="show"/>
                 <field name="input_qtl" sum="Grain"/>
-                <field name="main_qtl" sum="Main"/>
-                <field name="byproduct_qtl" sum="By-products" optional="show"/>
+                <field name="main_qtl" string="Main (qtl)" sum="Main"/>
+                <field name="byproduct_qtl" string="By-prod. (qtl)" sum="By-products" optional="show"/>
                 <field name="loss_qtl" sum="Loss" optional="hide"/>
-                <field name="main_yield"/>
-                <field name="yield_gap" optional="show"/>
+                <field name="main_yield" string="Yield %"/>
+                <field name="yield_gap" string="vs Target" optional="show"/>
                 <field name="low_yield" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="state" widget="badge" decoration-info="state in ('draft', 'progress')" decoration-success="state == 'done'"/>
@@ -138,7 +138,7 @@
                 <field name="main_qtl" type="measure"/>
                 <field name="byproduct_qtl" type="measure"/>
                 <field name="loss_qtl" type="measure"/>
-                <field name="main_yield" type="measure"/>
+                <field name="main_yield" string="Batch Average Yield %" type="measure"/>
             </pivot>
         </field>
     </record>
@@ -146,7 +146,7 @@
         <field name="name">rice.mill.batch.graph</field>
         <field name="model">rice.mill.batch</field>
         <field name="arch" type="xml">
-            <graph type="bar"><field name="variety_id"/><field name="main_yield" type="measure"/></graph>
+            <graph type="bar"><field name="variety_id"/><field name="main_yield" string="Batch Average Yield %" type="measure"/></graph>
         </field>
     </record>
     <record id="view_batch_search" model="ir.ui.view">
@@ -278,7 +278,7 @@
                             <field name="product_id" options="{'no_create': True}"/>
                             <field name="kind"/>
                             <field name="target_percent" sum="Target"/>
-                            <field name="value_rate"/>
+                            <field name="value_rate" string="Value / qtl"/>
                             <field name="location_id" options="{'no_create': True}"/>
                             <field name="currency_id" column_invisible="1"/>
                         </list>

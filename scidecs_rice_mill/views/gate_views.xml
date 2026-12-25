@@ -133,7 +133,7 @@
                 <field name="partner_id"/>
                 <field name="vehicle_no"/>
                 <field name="product_id"/>
-                <field name="variety_id" optional="show"/>
+                <field name="variety_id" optional="hide"/>
                 <field name="location_id" optional="hide"/>
                 <field name="contract_id" optional="hide"/>
                 <field name="bag_count" sum="Bags" optional="show"/>

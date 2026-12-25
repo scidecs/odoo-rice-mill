@@ -15,9 +15,9 @@ class RiceMillPurchase(models.Model):
     _order = "date desc, id desc"
     _check_company_auto = True
 
-    name = fields.Char(required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
+    name = fields.Char("Slip No.", required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
     state = fields.Selection([
-        ("draft", "Draft"), ("received", "In Stock"), ("billed", "Settled"), ("cancel", "Cancelled")],
+        ("draft", "Draft"), ("received", "In Stock"), ("billed", "Settled"), ("cancel", "Cancelled")], "Status",
         default="draft", required=True, tracking=True, copy=False, index=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id", store=True)
@@ -365,7 +365,7 @@ class RiceMillPurchaseLine(models.Model):
     slip_id = fields.Many2one("rice.mill.purchase", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="slip_id.company_id", store=True)
     currency_id = fields.Many2one(related="slip_id.currency_id")
-    state = fields.Selection(related="slip_id.state", store=True)
+    state = fields.Selection(string="Status", related="slip_id.state", store=True)
     date = fields.Date(related="slip_id.date", store=True)
     partner_id = fields.Many2one(related="slip_id.partner_id", store=True)
     agent_id = fields.Many2one(related="slip_id.agent_id", store=True)

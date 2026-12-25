@@ -2,7 +2,7 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from ..models.compat import USER_GROUPS
+from ..models.compat import USER_GROUPS, check_access
 from .common import MillCommon
 
 
@@ -24,7 +24,7 @@ class TestAccess(MillCommon):
         for model in ("rice.mill.purchase", "rice.mill.batch", "rice.mill.farmer.balance"):
             with self.assertRaises(AccessError):
                 env[model].search([]).mapped("display_name")
-                env[model].check_access("read")
+                check_access(env[model], "read")
         with self.assertRaises(AccessError):
             gate.action_create_slip()
         self.slip(self.env["rice.mill.gate"].browse(gate.id), receive=False)
@@ -99,7 +99,7 @@ class TestAccess(MillCommon):
         for model in ("rice.mill.gate", "rice.mill.purchase", "rice.mill.batch", "rice.mill.contract",
                       "rice.mill.stock.report", "rice.mill.farmer.balance"):
             with self.assertRaises(AccessError):
-                self.env[model].with_user(employee).check_access("read")
+                check_access(self.env[model].with_user(employee), "read")
 
     def test_companies_are_separate(self):
         other = self.setup_other_company()["company"] if hasattr(self, "setup_other_company") else (

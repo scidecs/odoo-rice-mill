@@ -17,7 +17,7 @@ class RiceMillGate(models.Model):
     _order = "date desc, id desc"
     _check_company_auto = True
 
-    name = fields.Char(required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
+    name = fields.Char("Slip No.", required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     purpose = fields.Selection([
         ("purchase", "Grain purchase (in)"),
@@ -33,7 +33,7 @@ class RiceMillGate(models.Model):
         ("done", "Done"),
         ("rejected", "Rejected"),
         ("cancel", "Cancelled"),
-    ], default="draft", required=True, tracking=True, copy=False, index=True)
+    ], "Status", default="draft", required=True, tracking=True, copy=False, index=True)
     date = fields.Datetime("Arrived", required=True, default=fields.Datetime.now, copy=False)
     date_done = fields.Datetime("Completed", readonly=True, copy=False)
     partner_id = fields.Many2one("res.partner", "Party", tracking=True, check_company=True)

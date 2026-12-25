@@ -88,11 +88,11 @@
                 <field name="date" optional="hide"/>
                 <field name="date_due"/>
                 <field name="outturn_percent" optional="show"/>
-                <field name="received_qtl" sum="Received"/>
-                <field name="milled_qtl" sum="Milled"/>
+                <field name="received_qtl" string="Received (qtl)" sum="Received"/>
+                <field name="milled_qtl" string="Milled (qtl)" sum="Milled"/>
                 <field name="due_qtl" sum="Due"/>
-                <field name="delivered_qtl" sum="Delivered"/>
-                <field name="balance_qtl" sum="Balance"/>
+                <field name="delivered_qtl" string="Sent (qtl)" sum="Delivered"/>
+                <field name="balance_qtl" string="Balance (qtl)" sum="Balance"/>
                 <field name="is_late" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state == 'closed'"/>

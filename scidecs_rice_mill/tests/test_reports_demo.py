@@ -71,6 +71,9 @@ class TestReportsDemo(MillCommon):
         cmr = self.env["rice.mill.contract"].search([("reference", "=", "DEMO/CMR/01")])
         self.assertEqual((cmr.received_qtl, cmr.due_qtl), (197.6 if self.bag.empty_weight == 0.6 else 198, cmr.due_qtl))
         self.assertTrue(cmr.delivered_qtl)
+        slip = self.env["rice.mill.purchase"].search([("partner_id.name", "=", "Demo Farmer A")])
+        self.assertEqual(slip.state, "billed", "Settled, with the advance set off")
+        self.assertAlmostEqual(slip.bill_id.amount_total - slip.bill_id.amount_residual, 50000, 2)
         self.assertTrue(self.env["rice.mill.batch"].search([("low_yield", "=", True)]))
 
     def test_views_open(self):

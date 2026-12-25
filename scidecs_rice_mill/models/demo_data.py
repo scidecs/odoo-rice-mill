@@ -147,7 +147,7 @@ class RiceMillSetupDemo(models.AbstractModel):
         env["rice.mill.bag.move"].create({"bag_type_id": bag.id, "partner_id": farmers[0].id, "reason": "issued", "count": 200})
 
         # Money: an advance set off on settlement, when the company has its accounts.
-        journal = env["account.journal"].search([("type", "=", "cash"), ("company_id", "=", company.id)], limit=1)
+        journal = env["account.journal"].search([("type", "in", ("cash", "bank")), ("company_id", "=", company.id)], limit=1)
         if journal and env["account.journal"].search_count([("type", "=", "purchase"), ("company_id", "=", company.id)]):
             env["account.payment"].create({
                 "partner_id": farmers[0].id, "amount": 50000, "payment_type": "outbound", "partner_type": "supplier",

@@ -14,10 +14,10 @@ class RiceMillContract(models.Model):
     _order = "date desc, id desc"
     _check_company_auto = True
 
-    name = fields.Char(required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
+    name = fields.Char("Order No.", required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
     type = fields.Selection([("job", "Job milling"), ("cmr", "Custom milled rice (CMR)")],
                             required=True, default="job", readonly=True)
-    state = fields.Selection([("open", "Open"), ("closed", "Closed"), ("cancel", "Cancelled")],
+    state = fields.Selection([("open", "Open"), ("closed", "Closed"), ("cancel", "Cancelled")], "Status",
                              default="open", required=True, tracking=True, copy=False)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id")

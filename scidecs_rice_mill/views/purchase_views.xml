@@ -61,8 +61,8 @@
                                     <field name="location_id" optional="show" options="{'no_create': True}"/>
                                     <field name="lot_name" optional="hide"/>
                                     <field name="net_kg" readonly="gate_id" force_save="1" sum="Net"/>
-                                    <field name="deduction_kg" sum="Cut"/>
-                                    <field name="payable_qty"/>
+                                    <field name="deduction_kg" string="Cut (kg)" sum="Cut"/>
+                                    <field name="payable_qty" string="Payable"/>
                                     <field name="reference_rate" optional="hide"/>
                                     <field name="rate" decoration-danger="below_reference"/>
                                     <field name="rate_cut"/>
@@ -114,10 +114,10 @@
                 <field name="partner_id"/>
                 <field name="agent_id" optional="show"/>
                 <field name="season_id" optional="hide"/>
-                <field name="net_kg" sum="Net"/>
-                <field name="payable_kg" sum="Payable"/>
+                <field name="net_kg" string="Net (kg)" sum="Net"/>
+                <field name="payable_kg" string="Payable (kg)" sum="Payable"/>
                 <field name="grain_value" sum="Value" optional="hide"/>
-                <field name="amount_payable" sum="Payable"/>
+                <field name="amount_payable" string="To Seller" sum="Payable"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'received'"
@@ -163,13 +163,13 @@
                     <field name="company_id" column_invisible="1"/>
                 <field name="date"/>
                 <field name="slip_id"/>
-                <field name="gate_id" optional="show"/>
+                <field name="gate_id" optional="hide"/>
                 <field name="partner_id"/>
                 <field name="agent_id" optional="hide"/>
                 <field name="product_id"/>
-                <field name="variety_id" optional="show"/>
+                <field name="variety_id" optional="hide"/>
                 <field name="net_kg" sum="Net"/>
-                <field name="deduction_kg" sum="Cut"/>
+                <field name="deduction_kg" string="Cut (kg)" sum="Cut"/>
                 <field name="payable_kg" sum="Payable"/>
                 <field name="rate"/>
                 <field name="rate_cut" optional="show"/>
@@ -228,9 +228,9 @@
             <list create="0" edit="0" delete="0">
                 <field name="partner_id"/>
                 <field name="village"/>
-                <field name="unsettled" sum="Not settled"/>
+                <field name="unsettled" string="Not Settled" sum="Not settled"/>
                 <field name="billed" sum="Bills"/>
-                <field name="advances" sum="Advances"/>
+                <field name="advances" string="Advances" sum="Advances"/>
                 <field name="balance" sum="Balance" class="fw-bold"/>
                 <field name="oldest_date"/>
                 <field name="currency_id" column_invisible="1"/>
@@ -263,6 +263,7 @@
         <field name="name">Advances</field>
         <field name="res_model">account.payment</field>
         <field name="view_mode">list,form</field>
+        <field name="view_id" ref="account.view_account_supplier_payment_tree"/>
         <field name="domain">[('is_rice_mill_advance', '=', True)]</field>
         <field name="context">{'default_payment_type': 'outbound', 'default_partner_type': 'supplier', 'default_is_rice_mill_advance': True}</field>
         <field name="help" type="html">

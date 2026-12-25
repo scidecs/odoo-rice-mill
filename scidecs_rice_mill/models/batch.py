@@ -20,9 +20,9 @@ class RiceMillBatch(models.Model):
     _order = "date desc, id desc"
     _check_company_auto = True
 
-    name = fields.Char(required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
+    name = fields.Char("Batch No.", required=True, readonly=True, copy=False, default=lambda self: self.env._("New"))
     state = fields.Selection([
-        ("draft", "Planned"), ("progress", "Milling"), ("done", "Done"), ("cancel", "Cancelled")],
+        ("draft", "Planned"), ("progress", "Milling"), ("done", "Done"), ("cancel", "Cancelled")], "Status",
         default="draft", required=True, tracking=True, copy=False, index=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(related="company_id.currency_id")
@@ -437,7 +437,7 @@ class RiceMillBatchOutput(models.Model):
     batch_id = fields.Many2one("rice.mill.batch", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="batch_id.company_id", store=True)
     currency_id = fields.Many2one(related="batch_id.currency_id")
-    state = fields.Selection(related="batch_id.state", store=True)
+    state = fields.Selection(string="Status", related="batch_id.state", store=True)
     date = fields.Date(related="batch_id.date", store=True)
     variety_id = fields.Many2one(related="batch_id.variety_id", store=True)
     season_id = fields.Many2one(related="batch_id.season_id", store=True)
