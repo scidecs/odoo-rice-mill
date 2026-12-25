@@ -26,7 +26,8 @@
                             <div><field name="to_slip" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'to_slip'}" invisible="not to_slip"/></div>
                             <label for="to_settle"/>
                             <div><field name="to_settle" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'to_settle'}" invisible="not to_settle"/></div>
-                            <field name="received_today"/>
+                            <label for="received_today"/>
+                            <div><field name="received_today" class="oe_inline" digits="[16, 2]"/> qtl</div>
                             <label for="farmer_balance"/>
                             <div><field name="farmer_balance" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'farmers'}" invisible="not farmer_balance"/></div>
                         </group>
@@ -34,21 +35,26 @@
                             <label for="milling"/>
                             <div><field name="milling" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'milling'}" invisible="not milling"/></div>
                             <label for="milled_week"/>
-                            <div><field name="milled_week" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'milled'}" invisible="not milled_week"/></div>
-                            <field name="yield_week"/>
+                            <div><field name="milled_week" class="oe_inline" digits="[16, 2]"/> qtl <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'milled'}" invisible="not milled_week"/></div>
+                            <label for="yield_week"/>
+                            <div><field name="yield_week" class="oe_inline"/> %</div>
                             <label for="low_yield"/>
                             <div><field name="low_yield" class="oe_inline" decoration-danger="low_yield"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'low_yield'}" invisible="not low_yield"/></div>
                         </group>
                         <group string="Stock">
-                            <field name="grain_stock"/>
-                            <field name="main_stock"/>
-                            <field name="customer_stock"/>
+                            <label for="grain_stock"/>
+                            <div><field name="grain_stock" class="oe_inline" digits="[16, 2]"/> qtl</div>
+                            <label for="main_stock"/>
+                            <div><field name="main_stock" class="oe_inline" digits="[16, 2]"/> qtl</div>
+                            <label for="customer_stock"/>
+                            <div><field name="customer_stock" class="oe_inline" digits="[16, 2]"/> qtl</div>
                             <button name="action_open" type="object" string="Stock by lot and godown" class="btn-link ps-0" context="{'mill_list': 'stock'}" colspan="2"/>
                         </group>
                         <group string="Dispatch and CMR">
-                            <field name="dispatched_today"/>
+                            <label for="dispatched_today"/>
+                            <div><field name="dispatched_today" class="oe_inline" digits="[16, 2]"/> qtl</div>
                             <label for="rice_due"/>
-                            <div><field name="rice_due" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'due'}" invisible="not rice_due"/></div>
+                            <div><field name="rice_due" class="oe_inline" digits="[16, 2]"/> qtl <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'due'}" invisible="not rice_due"/></div>
                             <label for="late_orders"/>
                             <div><field name="late_orders" class="oe_inline" decoration-danger="late_orders"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'late'}" invisible="not late_orders"/></div>
                         </group>
@@ -80,13 +86,13 @@
                     </p>
                     <group>
                         <group>
-                            <field name="date_start"/>
-                            <field name="date_end"/>
+                            <field name="date_start" string="Starts"/>
+                            <field name="date_end" string="Ends"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="CMR">
-                            <field name="outturn_raw"/>
-                            <field name="outturn_parboiled"/>
+                            <field name="outturn_raw" string="Raw Out-turn %"/>
+                            <field name="outturn_parboiled" string="Parboiled Out-turn %"/>
                         </group>
                         <group string="Market Fee">
                             <field name="market_fee_percent"/>
@@ -104,7 +110,7 @@
                         <tree editable="bottom">
                             <field name="product_id" options="{'no_create': True}"/>
                             <field name="variety_id"/>
-                            <field name="price"/>
+                            <field name="price" string="Price / qtl"/>
                             <field name="currency_id" column_invisible="1"/>
                         </tree>
                     </field>
@@ -118,8 +124,8 @@
         <field name="model">rice.mill.season</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="name"/><field name="date_start"/><field name="date_end"/><field name="market_fee_percent"/>
-                <field name="commission_rate"/><field name="outturn_raw"/><field name="outturn_parboiled"/>
+                <field name="name"/><field name="date_start" string="Starts"/><field name="date_end" string="Ends"/><field name="market_fee_percent"/>
+                <field name="commission_rate" string="Commission"/><field name="outturn_raw" string="Out-turn % Raw" width="115px"/><field name="outturn_parboiled" string="Parboiled" width="80px"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </tree>
         </field>
@@ -139,11 +145,11 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="unit"/>
-                <field name="direction"/>
+                <field name="direction" string="Rule"/>
                 <field name="limit"/>
                 <field name="method"/>
-                <field name="factor"/>
-                <field name="reject_limit"/>
+                <field name="factor" string="Per Point"/>
+                <field name="reject_limit" string="Reject Beyond" width="105px"/>
                 <field name="product_ids" widget="many2many_tags" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show"/>
                 <field name="active" widget="boolean_toggle"/>
