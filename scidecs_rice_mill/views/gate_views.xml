@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gate_form" model="ir.ui.view">
+        <field name="name">rice.mill.gate.form</field>
+        <field name="model">rice.mill.gate</field>
+        <field name="arch" type="xml">
+            <form string="Gate &amp; Weighbridge Slip">
+                <header>
+                    <button name="action_weighed" type="object" string="Weights Entered" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_accept" type="object" string="Accept Grain" class="btn-primary"
+                            invisible="state != 'weighed' or direction != 'in'"/>
+                    <button name="action_dispatch" type="object" string="Complete Dispatch" class="btn-primary"
+                            invisible="state != 'weighed' or direction != 'out'"/>
+                    <button name="action_create_slip" type="object" string="Create Purchase Slip" class="btn-primary"
+                            groups="scidecs_rice_mill.group_mill_user"
+                            invisible="state != 'accepted' or purpose != 'purchase' or slip_id"/>
+                    <button name="%(action_report_gate_slip)d" type="action" string="Print Slip" invisible="state == 'draft'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'weighed' or direction != 'in'"
+                            confirm="Reject this load? The vehicle leaves with its grain."/>
+                    <button name="action_reset" type="object" string="Back to Gate" invisible="state in ('draft', 'done')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'weighed', 'accepted')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,weighed,done" invisible="direction == 'in'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,weighed,accepted,done" invisible="direction == 'out'"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not beyond_reject or state not in ('draft', 'weighed')">
+                    A result is beyond the rejection limit. Only a mill manager can accept this load.
+                </div>
+                <sheet>
+                    <field name="beyond_reject" invisible="1"/>
+                    <field name="transfer_id" invisible="1"/>
+                    <field name="slip_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_slip" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not slip_id"
+                                groups="scidecs_rice_mill.group_mill_user">
+                            <div class="o_stat_info"><span class="o_stat_text">Purchase Slip</span></div>
+                        </button>
+                        <button name="action_view_transfer" type="object" class="oe_stat_button" icon="fa-truck" invisible="not transfer_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Transfer</span></div>
+                        </button>
+                    </div>
+                    <field name="slip_id" invisible="1" groups="scidecs_rice_mill.group_mill_user"/>
+                    <field name="direction" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="purpose" readonly="state != 'draft'"/>
+                            <field name="contract_id" invisible="purpose not in ('job_in', 'job_out')"
+                                   required="purpose in ('job_in', 'job_out')" readonly="state not in ('draft', 'weighed')"
+                                   options="{'no_create': True}"/>
+                            <field name="picking_id" invisible="purpose != 'sale'" required="purpose == 'sale'"
+                                   readonly="state not in ('draft', 'weighed')" options="{'no_create': True}"/>
+                            <field name="partner_id" readonly="state not in ('draft', 'weighed') or purpose != 'purchase'"
+                                   force_save="1" context="{'default_is_rice_mill_farmer': purpose == 'purchase'}"/>
+                            <field name="agent_id" invisible="purpose != 'purchase'"/>
+                            <field name="product_id" readonly="state not in ('draft', 'weighed')" options="{'no_create': True}"/>
+                            <field name="variety_id" readonly="state not in ('draft', 'weighed')"/>
+                            <field name="location_id" readonly="state not in ('draft', 'weighed')" options="{'no_create': True}"/>
+                            <field name="lot_id" invisible="direction == 'in'" readonly="state not in ('draft', 'weighed')"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="date_done" invisible="not date_done"/>
+                            <field name="vehicle_no" placeholder="CG 00 AB 0000"/>
+                            <field name="driver_name"/>
+                            <field name="reference"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Weighbridge">
+                            <field name="weight_uom_id" readonly="state not in ('draft', 'weighed')" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="gross_weight" readonly="state not in ('draft', 'weighed')"/>
+                            <field name="tare_weight" readonly="state not in ('draft', 'weighed')"/>
+                            <field name="bag_weight" invisible="not bag_weight"/>
+                            <field name="net_weight" class="fw-bold"/>
+                            <field name="ordered_kg" invisible="purpose != 'sale'"/>
+                            <field name="keep_backorder" invisible="purpose != 'sale'" readonly="state == 'done'"/>
+                        </group>
+                        <group string="Bags">
+                            <field name="bag_type_id" readonly="state not in ('draft', 'weighed')"/>
+                            <field name="bag_count" readonly="state not in ('draft', 'weighed')"/>
+                            <field name="bag_unit_kg" readonly="state not in ('draft', 'weighed')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Quality Check" name="quality" invisible="direction == 'out'">
+                            <field name="quality_line_ids" readonly="state not in ('draft', 'weighed')">
+                                <tree editable="bottom" decoration-danger="beyond_reject" decoration-warning="deduction &gt; 0">
+                                    <field name="parameter_id" options="{'no_create': True}"/>
+                                    <field name="value"/>
+                                    <field name="unit"/>
+                                    <field name="limit"/>
+                                    <field name="method"/>
+                                    <field name="factor" optional="hide"/>
+                                    <field name="deduction"/>
+                                    <field name="beyond_reject" column_invisible="1"/>
+                                </tree>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="weight_deduction_percent"/>
+                                    <field name="payable_kg"/>
+                                </group>
+                                <group>
+                                    <field name="price_deduction_percent"/>
+                                    <field name="price_deduction_amount"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gate_list" model="ir.ui.view">
+        <field name="name">rice.mill.gate.list</field>
+        <field name="model">rice.mill.gate</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state in ('rejected', 'cancel')">
+                    <field name="company_id" column_invisible="1"/>
+                <header>
+                    <button name="action_create_slip" type="object" string="Create Purchase Slip" groups="scidecs_rice_mill.group_mill_user"/>
+                </header>
+                <field name="name" class="fw-bold"/>
+                <field name="date"/>
+                <field name="purpose"/>
+                <field name="partner_id"/>
+                <field name="vehicle_no"/>
+                <field name="product_id"/>
+                <field name="variety_id" optional="hide"/>
+                <field name="location_id" optional="hide"/>
+                <field name="contract_id" optional="hide"/>
+                <field name="bag_count" sum="Bags" optional="show"/>
+                <field name="net_kg" sum="Net"/>
+                <field name="payable_kg" sum="Payable" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'weighed')"
+                       decoration-warning="state == 'accepted'" decoration-success="state == 'done'"
+                       decoration-danger="state == 'rejected'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_gate_search" model="ir.ui.view">
+        <field name="name">rice.mill.gate.search</field>
+        <field name="model">rice.mill.gate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="vehicle_no"/>
+                <field name="product_id"/>
+                <field name="variety_id"/>
+                <field name="contract_id"/>
+                <filter name="in" string="Incoming" domain="[('direction', '=', 'in')]"/>
+                <filter name="out" string="Outgoing" domain="[('direction', '=', 'out')]"/>
+                <separator/>
+                <filter name="yard" string="At the Mill" domain="[('state', 'in', ('draft', 'weighed'))]"/>
+                <filter name="accepted" string="Accepted, Not on a Slip" domain="[('state', '=', 'accepted')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_partner" string="Party" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_purpose" string="Purpose" context="{'group_by': 'purpose'}"/>
+                    <filter name="group_variety" string="Variety" context="{'group_by': 'variety_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gate" model="ir.actions.act_window">
+        <field name="name">Gate &amp; Weighbridge</field>
+        <field name="res_model">rice.mill.gate</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write the first gate slip</p>
+            <p>Enter the vehicle, the party and the gross and tare weight. Add the quality results and accept the grain.</p>
+        </field>
+    </record>
+    <record id="action_dispatch" model="ir.actions.act_window">
+        <field name="name">Dispatch</field>
+        <field name="res_model">rice.mill.gate</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('direction', '=', 'out')]</field>
+        <field name="context">{'default_purpose': 'sale'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Weigh a loaded vehicle out</p>
+            <p>Choose the delivery order of a confirmed sale, enter the weights, and the delivery is validated with the net weight.</p>
+        </field>
+    </record>
+
+    <record id="view_bag_move_list" model="ir.ui.view">
+        <field name="name">rice.mill.bag.move.list</field>
+        <field name="model">rice.mill.bag.move</field>
+        <field name="arch" type="xml">
+            <tree editable="top">
+                <field name="date" readonly="gate_id"/>
+                <field name="bag_type_id" readonly="gate_id"/>
+                <field name="partner_id" readonly="gate_id"/>
+                <field name="reason" readonly="gate_id"/>
+                <field name="count" readonly="gate_id"/>
+                <field name="quantity" sum="Balance"/>
+                <field name="gate_id" optional="show"/>
+                <field name="note" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_bag_move_pivot" model="ir.ui.view">
+        <field name="name">rice.mill.bag.move.pivot</field>
+        <field name="model">rice.mill.bag.move</field>
+        <field name="arch" type="xml">
+            <pivot><field name="partner_id" type="row"/><field name="bag_type_id" type="col"/><field name="quantity" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_bag_move_search" model="ir.ui.view">
+        <field name="name">rice.mill.bag.move.search</field>
+        <field name="model">rice.mill.bag.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="bag_type_id"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_type" string="Bag Type" context="{'group_by': 'bag_type_id'}"/>
+                    <filter name="group_partner" string="Party" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_bag_move" model="ir.actions.act_window">
+        <field name="name">Gunny Bags</field>
+        <field name="res_model">rice.mill.bag.move</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start the bag count</p>
+            <p>Enter the bags you have today as an opening count. Bags on gate slips are then counted for you.</p>
+        </field>
+    </record>
+</odoo>

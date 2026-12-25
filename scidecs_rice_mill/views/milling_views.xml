@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_batch_form" model="ir.ui.view">
+        <field name="name">rice.mill.batch.form</field>
+        <field name="model">rice.mill.batch</field>
+        <field name="arch" type="xml">
+            <form string="Milling Batch">
+                <header>
+                    <button name="action_start" type="object" string="Start Milling" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Finish Batch" class="btn-primary" invisible="state != 'progress'"/>
+                    <button name="action_fill_loss" type="object" string="Record Difference as Loss"
+                            invisible="state != 'progress' or difference == 0"/>
+                    <button name="action_back" type="object" string="Back to Planned" invisible="state != 'progress'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'progress')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,progress,done"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not low_yield">
+                    Main yield is <field name="main_yield" class="oe_inline"/>%, below the target of
+                    <field name="target_yield" class="oe_inline" readonly="1"/>% by more than the tolerance.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not high_loss">
+                    The recorded loss is above the limit in Settings.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_production" type="object" class="oe_stat_button" icon="fa-wrench" invisible="not production_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Manufacturing Order</span></div>
+                        </button>
+                    </div>
+                    <field name="production_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="contract_type" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="recipe_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="grain_id" invisible="1"/>
+                            <field name="variety_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="contract_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="owner_id" invisible="not contract_id"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state in ('done', 'cancel')"/>
+                            <field name="shift" placeholder="Day, night, A, B"/>
+                            <field name="user_id"/>
+                            <field name="weight_uom_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="season_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <separator string="Grain In"/>
+                    <field name="input_ids" readonly="state in ('done', 'cancel')">
+                        <tree editable="bottom">
+                            <field name="product_id" column_invisible="1"/>
+                            <field name="company_id" column_invisible="1"/>
+                            <field name="lot_id" options="{'no_create': True}"/>
+                            <field name="variety_id"/>
+                            <field name="location_id" options="{'no_create': True}"/>
+                            <field name="available"/>
+                            <field name="quantity" sum="Grain in"/>
+                        </tree>
+                    </field>
+                    <separator string="Outputs"/>
+                    <field name="output_ids" readonly="state in ('done', 'cancel')">
+                        <tree editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="company_id" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="kind"/>
+                            <field name="location_id" options="{'no_create': True}"/>
+                            <field name="quantity" sum="Output"/>
+                            <field name="yield_percent" sum="Yield"/>
+                            <field name="target_percent"/>
+                            <field name="value_rate" string="Value / qtl"/>
+                            <field name="value" sum="Value"/>
+                            <field name="customer_kg" column_invisible="not parent.contract_id"/>
+                        </tree>
+                    </field>
+                    <group>
+                        <group string="Weight Balance">
+                            <field name="input_weight"/>
+                            <field name="water_added" readonly="state in ('done', 'cancel')"/>
+                            <field name="output_weight"/>
+                            <field name="loss" readonly="state in ('done', 'cancel')"/>
+                            <field name="loss_percent"/>
+                            <field name="difference" decoration-danger="difference != 0" decoration-success="difference == 0"/>
+                        </group>
+                        <group string="Yield and Value">
+                            <field name="main_yield"/>
+                            <field name="target_yield" readonly="state in ('done', 'cancel')"/>
+                            <field name="tolerance" readonly="state in ('done', 'cancel')"/>
+                            <field name="yield_gap" decoration-danger="low_yield"/>
+                            <field name="byproduct_value"/>
+                            <field name="output_value"/>
+                            <field name="low_yield" invisible="1"/>
+                            <field name="high_loss" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_batch_list" model="ir.ui.view">
+        <field name="name">rice.mill.batch.list</field>
+        <field name="model">rice.mill.batch</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'cancel'" decoration-danger="low_yield and state == 'done'">
+                    <field name="company_id" column_invisible="1"/>
+                <field name="name" class="fw-bold"/>
+                <field name="date"/>
+                <field name="recipe_id"/>
+                <field name="variety_id"/>
+                <field name="owner_id" optional="show"/>
+                <field name="input_qtl" sum="Grain"/>
+                <field name="main_qtl" string="Main (qtl)" sum="Main"/>
+                <field name="byproduct_qtl" string="By-prod. (qtl)" sum="By-products" optional="show"/>
+                <field name="loss_qtl" sum="Loss" optional="hide"/>
+                <field name="main_yield" string="Yield %"/>
+                <field name="yield_gap" string="vs Target" optional="show"/>
+                <field name="low_yield" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'progress')" decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_batch_pivot" model="ir.ui.view">
+        <field name="name">rice.mill.batch.pivot</field>
+        <field name="model">rice.mill.batch</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="variety_id" type="row"/>
+                <field name="name" type="row"/>
+                <field name="input_qtl" type="measure"/>
+                <field name="main_qtl" type="measure"/>
+                <field name="byproduct_qtl" type="measure"/>
+                <field name="loss_qtl" type="measure"/>
+                <field name="main_yield" string="Batch Average Yield %" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_batch_graph" model="ir.ui.view">
+        <field name="name">rice.mill.batch.graph</field>
+        <field name="model">rice.mill.batch</field>
+        <field name="arch" type="xml">
+            <graph type="bar"><field name="variety_id"/><field name="main_yield" string="Batch Average Yield %" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_batch_search" model="ir.ui.view">
+        <field name="name">rice.mill.batch.search</field>
+        <field name="model">rice.mill.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="variety_id"/>
+                <field name="recipe_id"/>
+                <field name="contract_id"/>
+                <field name="owner_id"/>
+                <filter name="low" string="Yield Below Target" domain="[('low_yield', '=', True)]"/>
+                <filter name="loss" string="High Loss" domain="[('high_loss', '=', True)]"/>
+                <separator/>
+                <filter name="own" string="Own Grain" domain="[('contract_id', '=', False)]"/>
+                <filter name="customer" string="Customers' Grain" domain="[('contract_id', '!=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_variety" string="Variety" context="{'group_by': 'variety_id'}"/>
+                    <filter name="group_recipe" string="Recipe" context="{'group_by': 'recipe_id'}"/>
+                    <filter name="group_season" string="Season" context="{'group_by': 'season_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_batch" model="ir.actions.act_window">
+        <field name="name">Milling Batches</field>
+        <field name="res_model">rice.mill.batch</field>
+        <field name="view_mode">tree,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start a milling batch</p>
+            <p>Pick a recipe and the grain lots, then enter what came out. The batch closes when the weights balance.</p>
+        </field>
+    </record>
+    <record id="action_yield_report" model="ir.actions.act_window">
+        <field name="name">Yield by Batch and Variety</field>
+        <field name="res_model">rice.mill.batch</field>
+        <field name="view_mode">pivot,graph,tree,form</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No finished batch yet</p></field>
+    </record>
+
+    <record id="view_output_pivot" model="ir.ui.view">
+        <field name="name">rice.mill.batch.output.pivot</field>
+        <field name="model">rice.mill.batch.output</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="kind" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="date" type="col" interval="month"/>
+                <field name="quantity_qtl" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_output_list" model="ir.ui.view">
+        <field name="name">rice.mill.batch.output.list</field>
+        <field name="model">rice.mill.batch.output</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                    <field name="company_id" column_invisible="1"/>
+                <field name="date"/>
+                <field name="batch_id"/>
+                <field name="variety_id"/>
+                <field name="product_id"/>
+                <field name="kind"/>
+                <field name="quantity_qtl" sum="Weight"/>
+                <field name="yield_percent"/>
+                <field name="target_percent"/>
+                <field name="value" sum="Value"/>
+                <field name="currency_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_output_search" model="ir.ui.view">
+        <field name="name">rice.mill.batch.output.search</field>
+        <field name="model">rice.mill.batch.output</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="variety_id"/>
+                <filter name="byproducts" string="By-products" domain="[('kind', '!=', 'main')]"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_variety" string="Variety" context="{'group_by': 'variety_id'}"/>
+                    <filter name="group_season" string="Season" context="{'group_by': 'season_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_output_report" model="ir.actions.act_window">
+        <field name="name">Outputs and By-product Value</field>
+        <field name="res_model">rice.mill.batch.output</field>
+        <field name="view_mode">pivot,tree</field>
+        <field name="domain">[('state', '=', 'done'), ('quantity_kg', '&gt;', 0)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No finished batch yet</p></field>
+    </record>
+
+    <record id="view_recipe_form" model="ir.ui.view">
+        <field name="name">rice.mill.recipe.form</field>
+        <field name="model">rice.mill.recipe</field>
+        <field name="arch" type="xml">
+            <form string="Milling Recipe">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="Paddy to rice"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="variety_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="main_target"/>
+                            <field name="tolerance"/>
+                            <field name="expected_loss"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <tree editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="kind"/>
+                            <field name="target_percent" sum="Target"/>
+                            <field name="value_rate" string="Value / qtl"/>
+                            <field name="location_id" options="{'no_create': True}"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </tree>
+                    </field>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_recipe_list" model="ir.ui.view">
+        <field name="name">rice.mill.recipe.list</field>
+        <field name="model">rice.mill.recipe</field>
+        <field name="arch" type="xml">
+            <tree>
+                    <field name="company_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="variety_id"/>
+                <field name="main_target"/>
+                <field name="tolerance"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_recipe" model="ir.actions.act_window">
+        <field name="name">Milling Recipes</field>
+        <field name="res_model">rice.mill.recipe</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Describe what a grain becomes</p>
+            <p>List the outputs with your target percentages. For flour, use atta, maida, suji and bran.</p>
+        </field>
+    </record>
+
+    <record id="view_stock_report_list" model="ir.ui.view">
+        <field name="name">rice.mill.stock.report.list</field>
+        <field name="model">rice.mill.stock.report</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="product_id"/>
+                <field name="kind" optional="hide"/>
+                <field name="variety_id"/>
+                <field name="lot_id"/>
+                <field name="location_id"/>
+                <field name="owner_id" optional="show"/>
+                <field name="season_id" optional="hide"/>
+                <field name="in_date"/>
+                <field name="quantity_kg" sum="Weight"/>
+                <field name="quantity_qtl" sum="Weight"/>
+                <field name="free_qtl" sum="Free" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_stock_report_pivot" model="ir.ui.view">
+        <field name="name">rice.mill.stock.report.pivot</field>
+        <field name="model">rice.mill.stock.report</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="product_id" type="row"/>
+                <field name="variety_id" type="row"/>
+                <field name="location_id" type="col"/>
+                <field name="quantity_qtl" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_stock_report_search" model="ir.ui.view">
+        <field name="name">rice.mill.stock.report.search</field>
+        <field name="model">rice.mill.stock.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="variety_id"/>
+                <field name="lot_id"/>
+                <field name="location_id"/>
+                <field name="owner_id"/>
+                <filter name="own" string="Own Stock" domain="[('owner_id', '=', False)]"/>
+                <filter name="held" string="Customers' Stock" domain="[('owner_id', '!=', False)]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_variety" string="Variety" context="{'group_by': 'variety_id'}"/>
+                    <filter name="group_location" string="Godown" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_stock_report" model="ir.actions.act_window">
+        <field name="name">Stock by Lot, Godown and Variety</field>
+        <field name="res_model">rice.mill.stock.report</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No mill product in stock</p></field>
+    </record>
+</odoo>

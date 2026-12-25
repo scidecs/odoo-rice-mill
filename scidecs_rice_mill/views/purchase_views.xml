@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_slip_form" model="ir.ui.view">
+        <field name="name">rice.mill.purchase.form</field>
+        <field name="model">rice.mill.purchase</field>
+        <field name="arch" type="xml">
+            <form string="Purchase Slip">
+                <header>
+                    <button name="action_receive" type="object" string="Take into Stock" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_settle" type="object" string="Settle &amp; Post Bill" class="btn-primary"
+                            invisible="state != 'received'" groups="account.group_account_invoice"/>
+                    <button name="%(action_report_purchase_slip)d" type="action" string="Print Slip"/>
+                    <button name="action_new_advance" type="object" string="Pay Advance" invisible="state in ('billed', 'cancel')"
+                            groups="account.group_account_invoice"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Set to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,received,billed"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not below_reference or state != 'draft'">
+                    A rate is below the reference price set on the season.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_order" type="object" class="oe_stat_button" icon="fa-shopping-cart" invisible="not purchase_order_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Purchase Order</span></div>
+                        </button>
+                        <button name="action_view_receipt" type="object" class="oe_stat_button" icon="fa-truck" invisible="not purchase_order_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Receipt</span></div>
+                        </button>
+                        <button name="action_view_bill" type="object" class="oe_stat_button" icon="fa-money" invisible="not bill_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Vendor Bill</span></div>
+                        </button>
+                    </div>
+                    <field name="purchase_order_id" invisible="1"/>
+                    <field name="bill_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="below_reference" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'" context="{'default_is_rice_mill_farmer': True}"/>
+                            <field name="agent_id" readonly="state != 'draft'" context="{'default_is_rice_mill_agent': True}"/>
+                            <field name="pay_to" readonly="state != 'draft'" invisible="not agent_id"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="season_id" readonly="state != 'draft'"/>
+                            <field name="rate_uom_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Loads" name="loads">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="gate_id" domain="[('state', '=', 'accepted'), ('purpose', '=', 'purchase'), ('partner_id', '=', parent.partner_id), ('company_id', '=', parent.company_id)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="product_id" options="{'no_create': True}" readonly="gate_id" force_save="1"/>
+                                    <field name="variety_id" optional="show" readonly="gate_id" force_save="1"/>
+                                    <field name="location_id" optional="show" options="{'no_create': True}"/>
+                                    <field name="lot_name" optional="hide"/>
+                                    <field name="net_kg" readonly="gate_id" force_save="1" sum="Net"/>
+                                    <field name="deduction_kg" string="Cut (kg)" sum="Cut"/>
+                                    <field name="payable_qty" string="Payable"/>
+                                    <field name="reference_rate" optional="hide"/>
+                                    <field name="rate" decoration-danger="below_reference"/>
+                                    <field name="rate_cut"/>
+                                    <field name="amount" sum="Value"/>
+                                    <field name="below_reference" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                </tree>
+                            </field>
+                            <group>
+                                <group string="Fees and Deductions">
+                                    <field name="market_fee_borne" readonly="state != 'draft'"/>
+                                    <field name="market_fee_percent" readonly="state != 'draft'"/>
+                                    <field name="commission_borne" readonly="state != 'draft'" invisible="not agent_id"/>
+                                    <field name="commission_type" readonly="state != 'draft'" invisible="not agent_id"/>
+                                    <field name="commission_rate" readonly="state != 'draft'" invisible="not agent_id"/>
+                                    <field name="other_deduction" readonly="state != 'draft'"/>
+                                    <field name="other_note" readonly="state != 'draft'" invisible="not other_deduction"/>
+                                    <field name="adjust_advances" readonly="state in ('billed', 'cancel')"/>
+                                </group>
+                                <group string="Settlement">
+                                    <field name="grain_value"/>
+                                    <field name="market_fee"/>
+                                    <field name="commission" invisible="not agent_id"/>
+                                    <field name="amount_payable" class="fw-bold"/>
+                                    <field name="advance_open"/>
+                                    <field name="amount_to_pay" class="fw-bold"/>
+                                    <field name="mill_cost"/>
+                                    <field name="average_rate"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_purchase_slip_list" model="ir.ui.view">
+        <field name="name">rice.mill.purchase.list</field>
+        <field name="model">rice.mill.purchase</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'cancel'">
+                    <field name="company_id" column_invisible="1"/>
+                <field name="name" class="fw-bold"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="agent_id" optional="show"/>
+                <field name="season_id" optional="hide"/>
+                <field name="net_kg" string="Net (kg)" sum="Net"/>
+                <field name="payable_kg" string="Payable (kg)" sum="Payable"/>
+                <field name="grain_value" sum="Value" optional="hide"/>
+                <field name="amount_payable" string="To Seller" sum="Payable"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'received'"
+                       decoration-success="state == 'billed'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_purchase_slip_search" model="ir.ui.view">
+        <field name="name">rice.mill.purchase.search</field>
+        <field name="model">rice.mill.purchase</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="agent_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="received" string="To Settle" domain="[('state', '=', 'received')]"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_partner" string="Farmer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_agent" string="Agent" context="{'group_by': 'agent_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_purchase_slip" model="ir.actions.act_window">
+        <field name="name">Purchase Slips</field>
+        <field name="res_model">rice.mill.purchase</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Pay for the grain you accepted</p>
+            <p>Select accepted gate slips of one farmer and choose Create Purchase Slip, or enter a load here directly.</p>
+        </field>
+    </record>
+
+    <!-- Purchase register -->
+    <record id="view_purchase_line_list" model="ir.ui.view">
+        <field name="name">rice.mill.purchase.line.list</field>
+        <field name="model">rice.mill.purchase.line</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                    <field name="company_id" column_invisible="1"/>
+                <field name="date"/>
+                <field name="slip_id"/>
+                <field name="gate_id" optional="hide"/>
+                <field name="partner_id"/>
+                <field name="agent_id" optional="hide"/>
+                <field name="product_id"/>
+                <field name="variety_id" optional="hide"/>
+                <field name="net_kg" sum="Net"/>
+                <field name="deduction_kg" string="Cut (kg)" sum="Cut"/>
+                <field name="payable_kg" sum="Payable"/>
+                <field name="rate"/>
+                <field name="rate_cut" optional="show"/>
+                <field name="amount" sum="Value"/>
+                <field name="state"/>
+                <field name="currency_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_purchase_line_pivot" model="ir.ui.view">
+        <field name="name">rice.mill.purchase.line.pivot</field>
+        <field name="model">rice.mill.purchase.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="product_id" type="row"/>
+                <field name="variety_id" type="row"/>
+                <field name="date" type="col" interval="month"/>
+                <field name="payable_kg" type="measure"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_purchase_line_search" model="ir.ui.view">
+        <field name="name">rice.mill.purchase.line.search</field>
+        <field name="model">rice.mill.purchase.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="agent_id"/>
+                <field name="product_id"/>
+                <field name="variety_id"/>
+                <field name="season_id"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_partner" string="Farmer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_agent" string="Agent" context="{'group_by': 'agent_id'}"/>
+                    <filter name="group_variety" string="Variety" context="{'group_by': 'variety_id'}"/>
+                    <filter name="group_season" string="Season" context="{'group_by': 'season_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_purchase_register" model="ir.actions.act_window">
+        <field name="name">Purchase Register</field>
+        <field name="res_model">rice.mill.purchase.line</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="domain">[('state', 'in', ('received', 'billed'))]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No grain bought yet</p></field>
+    </record>
+
+    <record id="view_farmer_balance_list" model="ir.ui.view">
+        <field name="name">rice.mill.farmer.balance.list</field>
+        <field name="model">rice.mill.farmer.balance</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="partner_id"/>
+                <field name="village"/>
+                <field name="unsettled" string="Not Settled" sum="Not settled"/>
+                <field name="billed" sum="Bills"/>
+                <field name="advances" string="Advances" sum="Advances"/>
+                <field name="balance" sum="Balance" class="fw-bold"/>
+                <field name="oldest_date"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <button name="action_open_entries" type="object" string="Slips" icon="fa-list"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_farmer_balance_search" model="ir.ui.view">
+        <field name="name">rice.mill.farmer.balance.search</field>
+        <field name="model">rice.mill.farmer.balance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="village"/>
+                <filter name="to_pay" string="To Pay" domain="[('balance', '&gt;', 0)]"/>
+                <filter name="overpaid" string="Advance Left" domain="[('balance', '&lt;', 0)]"/>
+                <group><filter name="group_village" string="Village" context="{'group_by': 'village'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_farmer_balance" model="ir.actions.act_window">
+        <field name="name">Farmer &amp; Agent Balance</field>
+        <field name="res_model">rice.mill.farmer.balance</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">Nothing is owed to farmers or agents</p></field>
+    </record>
+
+    <record id="action_advance" model="ir.actions.act_window">
+        <field name="name">Advances</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="account.view_account_supplier_payment_tree"/>
+        <field name="domain">[('is_rice_mill_advance', '=', True)]</field>
+        <field name="context">{'default_payment_type': 'outbound', 'default_partner_type': 'supplier', 'default_is_rice_mill_advance': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Pay an advance to a farmer or agent</p>
+            <p>A confirmed advance is set off against the next purchase slip that is settled for the same person.</p>
+        </field>
+    </record>
+
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.form.rice.mill</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="Rice Mill" name="rice_mill" groups="scidecs_rice_mill.group_mill_user">
+                    <group>
+                        <group>
+                            <field name="is_rice_mill_farmer"/>
+                            <field name="is_rice_mill_agent"/>
+                        </group>
+                        <group>
+                            <field name="rice_mill_village"/>
+                            <field name="rice_mill_agent_id"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+    <record id="action_farmer" model="ir.actions.act_window">
+        <field name="name">Farmers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_rice_mill_farmer', '=', True)]</field>
+        <field name="context">{'default_is_rice_mill_farmer': True, 'default_supplier_rank': 1}</field>
+    </record>
+    <record id="action_agent" model="ir.actions.act_window">
+        <field name="name">Commission Agents</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_rice_mill_agent', '=', True)]</field>
+        <field name="context">{'default_is_rice_mill_agent': True, 'default_supplier_rank': 1}</field>
+    </record>
+</odoo>
