@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_overview_form" model="ir.ui.view">
+        <field name="name">rice.mill.overview.form</field>
+        <field name="model">rice.mill.overview</field>
+        <field name="arch" type="xml">
+            <form string="Mill Overview" create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="is_set_up" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="season_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="company_id" readonly="1" options="{'no_open': True}"/></h1></div>
+                    <div class="alert alert-info" role="status" invisible="is_set_up">
+                        <b>Start here.</b> Quick set-up creates your products, godowns, a milling recipe and a season in one step.
+                        <button name="%(action_setup_wizard)d" type="action" string="Quick set-up" class="btn-primary ms-2"
+                                groups="scidecs_rice_mill.group_mill_manager"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not is_set_up or season_id">
+                        No season covers today, so market fee, commission and reference prices are not filled in.
+                    </div>
+                    <group>
+                        <group string="Gate and Purchase">
+                            <label for="at_gate"/>
+                            <div><field name="at_gate" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'at_gate'}" invisible="not at_gate"/></div>
+                            <label for="to_slip"/>
+                            <div><field name="to_slip" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'to_slip'}" invisible="not to_slip"/></div>
+                            <label for="to_settle"/>
+                            <div><field name="to_settle" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'to_settle'}" invisible="not to_settle"/></div>
+                            <field name="received_today"/>
+                            <label for="farmer_balance"/>
+                            <div><field name="farmer_balance" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'farmers'}" invisible="not farmer_balance"/></div>
+                        </group>
+                        <group string="Milling">
+                            <label for="milling"/>
+                            <div><field name="milling" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'milling'}" invisible="not milling"/></div>
+                            <label for="milled_week"/>
+                            <div><field name="milled_week" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'milled'}" invisible="not milled_week"/></div>
+                            <field name="yield_week"/>
+                            <label for="low_yield"/>
+                            <div><field name="low_yield" class="oe_inline" decoration-danger="low_yield"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'low_yield'}" invisible="not low_yield"/></div>
+                        </group>
+                        <group string="Stock">
+                            <field name="grain_stock"/>
+                            <field name="main_stock"/>
+                            <field name="customer_stock"/>
+                            <button name="action_open" type="object" string="Stock by lot and godown" class="btn-link ps-0" context="{'mill_list': 'stock'}" colspan="2"/>
+                        </group>
+                        <group string="Dispatch and CMR">
+                            <field name="dispatched_today"/>
+                            <label for="rice_due"/>
+                            <div><field name="rice_due" class="oe_inline"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'due'}" invisible="not rice_due"/></div>
+                            <label for="late_orders"/>
+                            <div><field name="late_orders" class="oe_inline" decoration-danger="late_orders"/> <button name="action_open" type="object" string="Open" class="btn-link py-0" context="{'mill_list': 'late'}" invisible="not late_orders"/></div>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_overview" model="ir.actions.server">
+        <field name="name">Overview</field>
+        <field name="model_id" ref="model_rice_mill_overview"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_overview()</field>
+    </record>
+
+    <record id="view_season_form" model="ir.ui.view">
+        <field name="name">rice.mill.season.form</field>
+        <field name="model">rice.mill.season</field>
+        <field name="arch" type="xml">
+            <form string="Season &amp; Rates">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="Kharif 2026-27"/></h1></div>
+                    <p class="text-muted">
+                        Rates differ by state, crop and season, so none are built in. Enter the ones that apply to you and check them
+                        against the current government order.
+                    </p>
+                    <group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="CMR">
+                            <field name="outturn_raw"/>
+                            <field name="outturn_parboiled"/>
+                        </group>
+                        <group string="Market Fee">
+                            <field name="market_fee_percent"/>
+                            <field name="market_fee_borne"/>
+                            <field name="market_partner_id" required="market_fee_percent &gt; 0"/>
+                        </group>
+                        <group string="Agent Commission">
+                            <field name="commission_type"/>
+                            <field name="commission_rate"/>
+                            <field name="commission_borne"/>
+                        </group>
+                    </group>
+                    <separator string="Reference prices, such as the minimum support price"/>
+                    <field name="rate_ids">
+                        <list editable="bottom">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="variety_id"/>
+                            <field name="price"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="Order numbers, dates and other notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_season_list" model="ir.ui.view">
+        <field name="name">rice.mill.season.list</field>
+        <field name="model">rice.mill.season</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/><field name="date_start"/><field name="date_end"/><field name="market_fee_percent"/>
+                <field name="commission_rate"/><field name="outturn_raw"/><field name="outturn_parboiled"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_season" model="ir.actions.act_window">
+        <field name="name">Seasons &amp; Rates</field>
+        <field name="res_model">rice.mill.season</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add a season with your fee, commission and out-turn</p></field>
+    </record>
+
+    <record id="view_quality_parameter_list" model="ir.ui.view">
+        <field name="name">rice.mill.quality.parameter.list</field>
+        <field name="model">rice.mill.quality.parameter</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="unit"/>
+                <field name="direction"/>
+                <field name="limit"/>
+                <field name="method"/>
+                <field name="factor"/>
+                <field name="reject_limit"/>
+                <field name="product_ids" widget="many2many_tags" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_quality_parameter" model="ir.actions.act_window">
+        <field name="name">Quality Rules</field>
+        <field name="res_model">rice.mill.quality.parameter</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="view_variety_list" model="ir.ui.view">
+        <field name="name">rice.mill.variety.list</field>
+        <field name="model">rice.mill.variety</field>
+        <field name="arch" type="xml"><list editable="top"><field name="name"/><field name="code"/><field name="note"/></list></field>
+    </record>
+    <record id="action_variety" model="ir.actions.act_window">
+        <field name="name">Varieties</field>
+        <field name="res_model">rice.mill.variety</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the varieties you buy and mill</p></field>
+    </record>
+
+    <record id="view_bag_type_list" model="ir.ui.view">
+        <field name="name">rice.mill.bag.type.list</field>
+        <field name="model">rice.mill.bag.type</field>
+        <field name="arch" type="xml"><list editable="top"><field name="name"/><field name="empty_weight"/></list></field>
+    </record>
+    <record id="action_bag_type" model="ir.actions.act_window">
+        <field name="name">Bag Types</field>
+        <field name="res_model">rice.mill.bag.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_product_form" model="ir.ui.view">
+        <field name="name">product.template.form.rice.mill</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <field name="categ_id" position="after"><field name="rice_mill_type"/></field>
+        </field>
+    </record>
+    <record id="action_mill_product" model="ir.actions.act_window">
+        <field name="name">Mill Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('rice_mill_type', '!=', False)]</field>
+        <field name="context" eval="{'default_rice_mill_type': 'main', 'default_tracking': 'lot', 'default_uom_id': ref('uom.product_uom_kgm')}"/>
+    </record>
+    <record id="view_lot_form" model="ir.ui.view">
+        <field name="name">stock.lot.form.rice.mill</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <field name="ref" position="after">
+                <field name="rice_mill_variety_id"/>
+                <field name="rice_mill_season_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_setup_wizard" model="ir.ui.view">
+        <field name="name">rice.mill.setup.wizard.form</field>
+        <field name="model">rice.mill.setup.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Quick Set-up">
+                <p class="text-muted">Creates only what is missing. You can rename or change everything later.</p>
+                <group>
+                    <group>
+                        <field name="rice"/>
+                        <field name="rice_target" invisible="not rice"/>
+                        <field name="flour"/>
+                        <field name="flour_target" invisible="not flour"/>
+                        <field name="tolerance"/>
+                    </group>
+                    <group>
+                        <field name="season_name"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                        <field name="godowns"/>
+                        <field name="bag_weight"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Set Up My Mill" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_daily_register" model="ir.ui.view">
+        <field name="name">rice.mill.daily.register.form</field>
+        <field name="model">rice.mill.daily.register</field>
+        <field name="arch" type="xml">
+            <form string="Daily Mill Register">
+                <group>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print PDF" class="btn-primary"/>
+                    <button name="action_preview" type="object" string="View on Screen" class="btn-secondary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_daily_register" model="ir.actions.act_window">
+        <field name="name">Daily Mill Register</field>
+        <field name="res_model">rice.mill.daily.register</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.rice.mill</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Rice Mill" string="Rice Mill" name="scidecs_rice_mill" groups="scidecs_rice_mill.group_mill_manager">
+                    <block title="Areas">
+                        <setting help="Mill grain that belongs to customers and charge for it."><field name="group_rice_mill_job"/></setting>
+                        <setting help="Register of paddy received from an agency, and rice due and delivered."><field name="group_rice_mill_cmr"/></setting>
+                    </block>
+                    <block title="Weights">
+                        <setting string="Weighbridge unit" company_dependent="1" help="Proposed on new gate slips. Empty means kg."><field name="rice_mill_gate_uom_id" options="{'no_create': True}"/></setting>
+                        <setting string="Milling unit" company_dependent="1" help="Proposed on new batches. Empty means quintal."><field name="rice_mill_batch_uom_id" options="{'no_create': True}"/></setting>
+                        <setting string="Loss alert" company_dependent="1" help="Alert when a batch records more loss than this % of the grain. 0 means no alert."><field name="rice_mill_loss_limit"/></setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'scidecs_rice_mill'}</field>
+    </record>
+</odoo>
