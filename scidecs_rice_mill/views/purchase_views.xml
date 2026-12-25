@@ -79,7 +79,7 @@
                                     <field name="commission_borne" readonly="state != 'draft'" invisible="not agent_id"/>
                                     <field name="commission_type" readonly="state != 'draft'" invisible="not agent_id"/>
                                     <field name="commission_rate" readonly="state != 'draft'" invisible="not agent_id"/>
-                                    <field name="other_deduction" readonly="state != 'draft'"/>
+                                    <field name="other_deduction" string="Labour and Other" readonly="state != 'draft'"/>
                                     <field name="other_note" readonly="state != 'draft'" invisible="not other_deduction"/>
                                     <field name="adjust_advances" readonly="state in ('billed', 'cancel')"/>
                                 </group>
@@ -88,10 +88,10 @@
                                     <field name="market_fee"/>
                                     <field name="commission" invisible="not agent_id"/>
                                     <field name="amount_payable" class="fw-bold"/>
-                                    <field name="advance_open"/>
+                                    <field name="advance_open" invisible="state == 'billed' and not advance_open"/>
                                     <field name="amount_to_pay" class="fw-bold"/>
                                     <field name="mill_cost"/>
-                                    <field name="average_rate"/>
+                                    <field name="average_rate" string="Cost per Quintal"/>
                                 </group>
                             </group>
                         </page>
@@ -117,7 +117,7 @@
                 <field name="net_kg" string="Net (kg)" sum="Net"/>
                 <field name="payable_kg" string="Payable (kg)" sum="Payable"/>
                 <field name="grain_value" sum="Value" optional="hide"/>
-                <field name="amount_payable" string="To Seller" sum="Payable"/>
+                <field name="amount_payable" string="To Seller" width="125px" sum="Payable"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'received'"
@@ -173,8 +173,9 @@
                 <field name="payable_kg" sum="Payable"/>
                 <field name="rate"/>
                 <field name="rate_cut" optional="show"/>
-                <field name="amount" sum="Value"/>
-                <field name="state"/>
+                <field name="amount" sum="Value" width="125px"/>
+                <field name="state" widget="badge" decoration-warning="state == 'received'"
+                       decoration-success="state == 'billed'"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>
@@ -228,10 +229,10 @@
             <list create="0" edit="0" delete="0">
                 <field name="partner_id"/>
                 <field name="village"/>
-                <field name="unsettled" string="Not Settled" sum="Not settled"/>
-                <field name="billed" sum="Bills"/>
-                <field name="advances" string="Advances" sum="Advances"/>
-                <field name="balance" sum="Balance" class="fw-bold"/>
+                <field name="unsettled" string="Not Settled" sum="Not settled" width="125px"/>
+                <field name="billed" width="125px" sum="Bills"/>
+                <field name="advances" width="125px" string="Advances" sum="Advances"/>
+                <field name="balance" width="125px" sum="Balance" class="fw-bold"/>
                 <field name="oldest_date"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -259,11 +260,29 @@
         <field name="help" type="html"><p class="o_view_nocontent_empty_folder">Nothing is owed to farmers or agents</p></field>
     </record>
 
+    <record id="view_advance_list" model="ir.ui.view">
+        <field name="name">account.payment.list.rice.mill.advance</field>
+        <field name="model">account.payment</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="company_id" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="date"/>
+                <field name="name" string="Payment No."/>
+                <field name="partner_id" string="Farmer / Agent"/>
+                <field name="journal_id"/>
+                <field name="amount" sum="Advances" width="125px"/>
+                <field name="state" string="Status" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state in ('posted', 'in_process', 'paid')"/>
+            </list>
+        </field>
+    </record>
     <record id="action_advance" model="ir.actions.act_window">
         <field name="name">Advances</field>
         <field name="res_model">account.payment</field>
         <field name="view_mode">list,form</field>
-        <field name="view_id" ref="account.view_account_supplier_payment_tree"/>
+        <field name="view_id" ref="view_advance_list"/>
         <field name="domain">[('is_rice_mill_advance', '=', True)]</field>
         <field name="context">{'default_payment_type': 'outbound', 'default_partner_type': 'supplier', 'default_is_rice_mill_advance': True}</field>
         <field name="help" type="html">
