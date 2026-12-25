@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_contract_form" model="ir.ui.view">
+        <field name="name">rice.mill.contract.form</field>
+        <field name="model">rice.mill.contract</field>
+        <field name="arch" type="xml">
+            <form string="Job Milling / CMR Order">
+                <header>
+                    <button name="action_receive" type="object" string="Receive Grain" class="btn-primary" invisible="state != 'open' or not id"/>
+                    <button name="action_mill" type="object" string="Mill" class="btn-primary" invisible="state != 'open' or grain_balance_qtl &lt;= 0"/>
+                    <button name="action_deliver" type="object" string="Deliver" class="btn-primary" invisible="state != 'open' or balance_qtl &lt;= 0"/>
+                    <button name="action_invoice" type="object" string="Invoice Milling" invisible="milled_qtl &lt;= 0 or not charge_rate"
+                            groups="account.group_account_invoice"/>
+                    <button name="%(action_report_contract)d" type="action" string="Print Statement"/>
+                    <button name="action_close" type="object" string="Close" invisible="state != 'open'"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state == 'open'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'open' or received_qtl &gt; 0"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closed"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not is_late">This order is past its delivery date.</div>
+                <div class="alert alert-info mb-0" role="alert" invisible="type != 'cmr' or outturn_percent">
+                    Enter the out-turn here, or on the season, to see how much rice is due.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_gates" type="object" class="oe_stat_button" icon="fa-truck">
+                            <div class="o_stat_info"><span class="o_stat_text">Gate Slips</span></div>
+                        </button>
+                        <button name="action_view_batches" type="object" class="oe_stat_button" icon="fa-cogs">
+                            <div class="o_stat_info"><span class="o_stat_text">Batches</span></div>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-money" invisible="not invoice_count"
+                                groups="account.group_account_invoice">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="is_late" invisible="1"/>
+                    <field name="type" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="received_qtl &gt; 0"/>
+                            <field name="reference"/>
+                            <field name="product_id" readonly="received_qtl &gt; 0" options="{'no_create': True}"/>
+                            <field name="variety_id"/>
+                            <field name="process" invisible="type != 'cmr'"/>
+                            <field name="outturn_percent" invisible="type != 'cmr'" readonly="state != 'open'"/>
+                            <field name="byproducts_to" invisible="type == 'cmr'"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="date_due"/>
+                            <field name="season_id"/>
+                            <field name="charge_rate"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="received_qtl &gt; 0"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Grain">
+                            <field name="received_qtl"/>
+                            <field name="milled_qtl"/>
+                            <field name="grain_balance_qtl"/>
+                        </group>
+                        <group string="Rice">
+                            <field name="due_qtl"/>
+                            <field name="produced_qtl"/>
+                            <field name="delivered_qtl"/>
+                            <field name="balance_qtl" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_contract_list" model="ir.ui.view">
+        <field name="name">rice.mill.contract.list</field>
+        <field name="model">rice.mill.contract</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_late" decoration-muted="state != 'open'">
+                    <field name="company_id" column_invisible="1"/>
+                <field name="name" class="fw-bold"/>
+                <field name="partner_id"/>
+                <field name="reference" optional="show"/>
+                <field name="date" optional="hide"/>
+                <field name="date_due"/>
+                <field name="outturn_percent" optional="show"/>
+                <field name="received_qtl" string="Received (qtl)" sum="Received"/>
+                <field name="milled_qtl" string="Milled (qtl)" sum="Milled"/>
+                <field name="due_qtl" sum="Due"/>
+                <field name="delivered_qtl" string="Sent (qtl)" sum="Delivered"/>
+                <field name="balance_qtl" string="Balance (qtl)" sum="Balance"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_contract_search" model="ir.ui.view">
+        <field name="name">rice.mill.contract.search</field>
+        <field name="model">rice.mill.contract</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="reference"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="late" string="Late" domain="[('is_late', '=', True)]"/>
+                <group>
+                    <filter name="group_partner" string="Customer / Agency" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_season" string="Season" context="{'group_by': 'season_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_contract_job" model="ir.actions.act_window">
+        <field name="name">Job Milling Orders</field>
+        <field name="res_model">rice.mill.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', '=', 'job')]</field>
+        <field name="context">{'default_type': 'job'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Mill a customer's own grain</p>
+            <p>Their grain and rice stay in their name in your stock. You charge for milling.</p>
+        </field>
+    </record>
+    <record id="action_contract_cmr" model="ir.actions.act_window">
+        <field name="name">CMR Register</field>
+        <field name="res_model">rice.mill.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', '=', 'cmr')]</field>
+        <field name="context">{'default_type': 'cmr'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Open the custom milled rice register</p>
+            <p>One line per agency order: paddy received, rice due at your out-turn, rice delivered and what is left.</p>
+        </field>
+    </record>
+    <record id="action_contract_all" model="ir.actions.act_window">
+        <field name="name">Job &amp; CMR Orders</field>
+        <field name="res_model">rice.mill.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'create': False}</field>
+    </record>
+</odoo>
