@@ -7,7 +7,7 @@ Rice & Flour Mill ERP
 =====================
 Paddy purchase to rice sale, with yield and by-products. Free, for Odoo 17, 18, 19 and 20, Community and Enterprise.
 """,
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.0.1",
     "category": "Manufacturing/Manufacturing",
     "author": "Scidecs",
     "maintainer": "Scidecs",

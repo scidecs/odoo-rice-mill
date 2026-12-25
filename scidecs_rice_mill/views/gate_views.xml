@@ -72,11 +72,11 @@
                     <group>
                         <group string="Weighbridge">
                             <field name="weight_uom_id" readonly="state not in ('draft', 'weighed')" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="gross_weight" readonly="state not in ('draft', 'weighed')"/>
-                            <field name="tare_weight" readonly="state not in ('draft', 'weighed')"/>
-                            <field name="bag_weight" invisible="not bag_weight"/>
-                            <field name="net_weight" class="fw-bold"/>
-                            <field name="ordered_kg" invisible="purpose != 'sale'"/>
+                            <field name="gross_weight" options="{'hide_trailing_zeros': True}" readonly="state not in ('draft', 'weighed')"/>
+                            <field name="tare_weight" options="{'hide_trailing_zeros': True}" readonly="state not in ('draft', 'weighed')"/>
+                            <field name="bag_weight" options="{'hide_trailing_zeros': True}" invisible="not bag_weight"/>
+                            <field name="net_weight" options="{'hide_trailing_zeros': True}" class="fw-bold"/>
+                            <field name="ordered_kg" options="{'hide_trailing_zeros': True}" invisible="purpose != 'sale'"/>
                             <field name="keep_backorder" invisible="purpose != 'sale'" readonly="state == 'done'"/>
                         </group>
                         <group string="Bags">
@@ -102,11 +102,11 @@
                             <group>
                                 <group>
                                     <field name="weight_deduction_percent"/>
-                                    <field name="payable_kg"/>
+                                    <field name="payable_kg" digits="[16, 0]"/>
                                 </group>
                                 <group>
                                     <field name="price_deduction_percent"/>
-                                    <field name="price_deduction_amount"/>
+                                    <field name="price_deduction_amount" string="Price Cut per Quintal"/>
                                 </group>
                             </group>
                         </page>
@@ -127,18 +127,18 @@
                 <header>
                     <button name="action_create_slip" type="object" string="Create Purchase Slip" groups="scidecs_rice_mill.group_mill_user"/>
                 </header>
-                <field name="name" class="fw-bold"/>
-                <field name="date"/>
-                <field name="purpose"/>
+                <field name="name" class="fw-bold" width="120px"/>
+                <field name="date" width="130px"/>
+                <field name="purpose" width="185px"/>
                 <field name="partner_id"/>
-                <field name="vehicle_no"/>
+                <field name="vehicle_no" width="115px"/>
                 <field name="product_id"/>
                 <field name="variety_id" optional="hide"/>
                 <field name="location_id" optional="hide"/>
                 <field name="contract_id" optional="hide"/>
-                <field name="bag_count" sum="Bags" optional="show"/>
-                <field name="net_kg" sum="Net"/>
-                <field name="payable_kg" sum="Payable" optional="hide"/>
+                <field name="bag_count" sum="Bags" width="50px" optional="show"/>
+                <field name="net_kg" sum="Net" digits="[16, 0]" width="75px"/>
+                <field name="payable_kg" digits="[16, 0]" sum="Payable" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="state" widget="badge" decoration-info="state in ('draft', 'weighed')"
                        decoration-warning="state == 'accepted'" decoration-success="state == 'done'"

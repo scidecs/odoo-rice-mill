@@ -46,14 +46,14 @@
                             <field name="product_id" readonly="received_qtl &gt; 0" options="{'no_create': True}"/>
                             <field name="variety_id"/>
                             <field name="process" invisible="type != 'cmr'"/>
-                            <field name="outturn_percent" invisible="type != 'cmr'" readonly="state != 'open'"/>
+                            <field name="outturn_percent" options="{'hide_trailing_zeros': True}" invisible="type != 'cmr'" readonly="state != 'open'"/>
                             <field name="byproducts_to" invisible="type == 'cmr'"/>
                         </group>
                         <group>
                             <field name="date"/>
                             <field name="date_due"/>
                             <field name="season_id"/>
-                            <field name="charge_rate"/>
+                            <field name="charge_rate" string="Charge per Quintal"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="received_qtl &gt; 0"/>
                         </group>
                     </group>
@@ -63,9 +63,9 @@
                             <field name="milled_qtl"/>
                             <field name="grain_balance_qtl"/>
                         </group>
-                        <group string="Rice">
-                            <field name="due_qtl"/>
-                            <field name="produced_qtl"/>
+                        <group string="Rice / Flour">
+                            <field name="due_qtl" string="Due (qtl)"/>
+                            <field name="produced_qtl" string="Produced (qtl)"/>
                             <field name="delivered_qtl"/>
                             <field name="balance_qtl" class="fw-bold"/>
                         </group>
@@ -82,17 +82,17 @@
         <field name="arch" type="xml">
             <tree decoration-danger="is_late" decoration-muted="state != 'open'">
                     <field name="company_id" column_invisible="1"/>
-                <field name="name" class="fw-bold"/>
+                <field name="name" class="fw-bold" width="115px"/>
                 <field name="partner_id"/>
-                <field name="reference" optional="show"/>
+                <field name="reference" string="Their Order" width="105px" optional="show"/>
                 <field name="date" optional="hide"/>
                 <field name="date_due"/>
-                <field name="outturn_percent" optional="show"/>
-                <field name="received_qtl" string="Received (qtl)" sum="Received"/>
-                <field name="milled_qtl" string="Milled (qtl)" sum="Milled"/>
-                <field name="due_qtl" sum="Due"/>
-                <field name="delivered_qtl" string="Sent (qtl)" sum="Delivered"/>
-                <field name="balance_qtl" string="Balance (qtl)" sum="Balance"/>
+                <field name="outturn_percent" digits="[16, 2]" optional="show" column_invisible="context.get('default_type') == 'job'"/>
+                <field name="received_qtl" digits="[16, 2]" string="Received (qtl)" sum="Received"/>
+                <field name="milled_qtl" digits="[16, 2]" string="Milled (qtl)" sum="Milled"/>
+                <field name="due_qtl" digits="[16, 2]" string="Due (qtl)" sum="Due"/>
+                <field name="delivered_qtl" digits="[16, 2]" string="Sent (qtl)" sum="Delivered"/>
+                <field name="balance_qtl" digits="[16, 2]" string="Balance (qtl)" sum="Balance"/>
                 <field name="is_late" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state == 'closed'"/>

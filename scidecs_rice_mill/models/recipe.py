@@ -7,7 +7,7 @@ from odoo.exceptions import ValidationError
 from .compat import sql_constraints
 from .native_records import PRODUCT_TYPES
 
-OUTPUT_KINDS = [k for k in PRODUCT_TYPES if k[0] != "grain"]
+OUTPUT_KINDS = [("main", "Main product") if k[0] == "main" else k for k in PRODUCT_TYPES if k[0] != "grain"]
 
 
 class RiceMillRecipe(models.Model):

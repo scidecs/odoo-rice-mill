@@ -57,8 +57,8 @@
                             <field name="lot_id" options="{'no_create': True}"/>
                             <field name="variety_id"/>
                             <field name="location_id" options="{'no_create': True}"/>
-                            <field name="available"/>
-                            <field name="quantity" sum="Grain in"/>
+                            <field name="available" column_invisible="parent.state in ('done', 'cancel')"/>
+                            <field name="quantity" digits="[16, 3]" sum="Grain in"/>
                         </tree>
                     </field>
                     <separator string="Outputs"/>
@@ -70,7 +70,7 @@
                             <field name="product_id" options="{'no_create': True}"/>
                             <field name="kind"/>
                             <field name="location_id" options="{'no_create': True}"/>
-                            <field name="quantity" sum="Output"/>
+                            <field name="quantity" digits="[16, 3]" sum="Output"/>
                             <field name="yield_percent" sum="Yield"/>
                             <field name="target_percent"/>
                             <field name="value_rate" string="Value / qtl"/>
@@ -92,7 +92,7 @@
                             <field name="target_yield" readonly="state in ('done', 'cancel')"/>
                             <field name="tolerance" readonly="state in ('done', 'cancel')"/>
                             <field name="yield_gap" decoration-danger="low_yield"/>
-                            <field name="byproduct_value"/>
+                            <field name="byproduct_value" string="By-product Value"/>
                             <field name="output_value"/>
                             <field name="low_yield" invisible="1"/>
                             <field name="high_loss" invisible="1"/>
@@ -110,15 +110,15 @@
         <field name="arch" type="xml">
             <tree decoration-muted="state == 'cancel'" decoration-danger="low_yield and state == 'done'">
                     <field name="company_id" column_invisible="1"/>
-                <field name="name" class="fw-bold"/>
+                <field name="name" class="fw-bold" width="120px"/>
                 <field name="date"/>
                 <field name="recipe_id"/>
                 <field name="variety_id"/>
                 <field name="owner_id" optional="show"/>
-                <field name="input_qtl" sum="Grain"/>
-                <field name="main_qtl" string="Main (qtl)" sum="Main"/>
-                <field name="byproduct_qtl" string="By-prod. (qtl)" sum="By-products" optional="show"/>
-                <field name="loss_qtl" sum="Loss" optional="hide"/>
+                <field name="input_qtl" digits="[16, 2]" sum="Grain"/>
+                <field name="main_qtl" digits="[16, 2]" string="Main (qtl)" sum="Main"/>
+                <field name="byproduct_qtl" digits="[16, 2]" string="By-prod. (qtl)" sum="By-products" optional="show"/>
+                <field name="loss_qtl" digits="[16, 2]" sum="Loss" optional="hide"/>
                 <field name="main_yield" string="Yield %"/>
                 <field name="yield_gap" string="vs Target" optional="show"/>
                 <field name="low_yield" column_invisible="1"/>
@@ -216,7 +216,7 @@
                 <field name="variety_id"/>
                 <field name="product_id"/>
                 <field name="kind"/>
-                <field name="quantity_qtl" sum="Weight"/>
+                <field name="quantity_qtl" digits="[16, 2]" sum="Weight"/>
                 <field name="yield_percent"/>
                 <field name="target_percent"/>
                 <field name="value" sum="Value"/>
@@ -267,8 +267,8 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group>
-                            <field name="main_target"/>
-                            <field name="tolerance"/>
+                            <field name="main_target" string="Main Target %"/>
+                            <field name="tolerance" string="Tolerance (points)"/>
                             <field name="expected_loss"/>
                         </group>
                     </group>
@@ -297,8 +297,8 @@
                 <field name="name"/>
                 <field name="product_id"/>
                 <field name="variety_id"/>
-                <field name="main_target"/>
-                <field name="tolerance"/>
+                <field name="main_target" string="Main Target %" width="105px"/>
+                <field name="tolerance" string="Tolerance"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </tree>
         </field>
@@ -325,10 +325,10 @@
                 <field name="location_id"/>
                 <field name="owner_id" optional="show"/>
                 <field name="season_id" optional="hide"/>
-                <field name="in_date"/>
-                <field name="quantity_kg" sum="Weight"/>
-                <field name="quantity_qtl" sum="Weight"/>
-                <field name="free_qtl" sum="Free" optional="hide"/>
+                <field name="in_date" width="135px"/>
+                <field name="quantity_kg" sum="Weight" optional="hide"/>
+                <field name="quantity_qtl" digits="[16, 2]" sum="Weight"/>
+                <field name="free_qtl" digits="[16, 2]" sum="Free" optional="hide"/>
             </tree>
         </field>
     </record>
