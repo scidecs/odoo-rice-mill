@@ -56,5 +56,5 @@ The app checks once a day for updates and critical fixes and shows them in *Rice
 contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,
 record counts for this app and an alert contact if you entered one. Never farmers, weights, rates, stock, yields or amounts.
 Turn it off on the same screen.
-After an install or upgrade from Apps, an administrator is asked once for an email or phone number for update alerts and set-up help. *Skip* sends nothing and is not asked again.
+After an install or upgrade from Apps, an administrator is asked once for an email or phone number for update alerts and set-up help. *Skip* sends no contact details and you are not asked again. The daily usage report is separate: see it, or turn it off, in Updates & Alerts.
 Each administrator gets one to-do per new version, removed after the upgrade.
